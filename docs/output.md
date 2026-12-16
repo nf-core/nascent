@@ -30,6 +30,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
   - [BBMap](#bbmap) - Analyzes the sequencing coverage
 - [Coverage Graphs](#coverage-graphs)
   - [deepTools bamcoverage](#deeptools-bamcoverage) - Create bigWig coverage files
+  - [PINTS visualizer](#pints-visualizer) - Create bigWig files of the RNA ends PINTS calls peaks on
 - [Transcript Identification](#transcript-identification)
   - [GroHMM](#grohmm) - Predicts transcripts from aligned GROSeq data in the form of bed files.
   - [HOMER](#homer) - Transcript identification from GROSeq data
@@ -301,6 +302,19 @@ For PROseq data, the pipeline uses deepTools bamcoverage to generate strand-spec
 - Use the 5' end of R1 reads (--RNA5=R1_5prime)
 
 This ensures correct strand-specificity for PROseq data where the RNA strand is opposite to the sequenced read strand.
+
+### PINTS visualizer
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `coverage_graphs/`
+  - `*_pl.bw`: Number of RNA ends per base on the plus strand in bigWig format
+  - `*_mn.bw`: Number of RNA ends per base on the minus strand in bigWig format, as negative values
+
+</details>
+
+[`pints_visualizer`](https://pints.yulab.org/) writes the single-base signal that PINTS calls peaks on: for every position, the number of reads whose RNA end falls on it. Which end of the read is counted depends on `--assay_type`. Only reads with a mapping quality of at least 30 on contigs whose name starts with `chr` are counted (the `pints_visualizer` defaults). Unlike the deepTools tracks above, these files are not smoothed or binned, which makes them the better choice for looking at transcription start sites.
 
 ## Transcript Identification
 
