@@ -28,6 +28,9 @@
                     "pigz": 2.6,
                     "samtools": "1.16.1"
                 },
+                "BED2SAF": {
+                    "awk": "mawk 1.3.4 20200120"
+                },
                 "BEDTOOLS_INTERSECT": {
                     "bedtools": "2.31.1"
                 },
@@ -68,9 +71,18 @@
                 "GTF2BED": {
                     "perl": "5.26.2"
                 },
+                "HOMER_FINDPEAKS": {
+                    "homer": 4.11
+                },
                 "HOMER_MAKETAGDIRECTORY": {
                     "homer": 4.11,
                     "samtools": 1.21
+                },
+                "HOMER_MAKEUCSCFILE": {
+                    "homer": 4.11
+                },
+                "HOMER_POS2BED": {
+                    "homer": 4.11
                 },
                 "PINTS_CALLER": {
                     "pints": "1.1.13",
@@ -95,7 +107,22 @@
                 "RSEQC_READDUPLICATION": {
                     "rseqc": "5.0.2"
                 },
+                "SAMTOOLS_FLAGSTAT": {
+                    "samtools": 1.21
+                },
+                "SAMTOOLS_IDXSTATS": {
+                    "samtools": 1.21
+                },
+                "SAMTOOLS_INDEX": {
+                    "samtools": 1.21
+                },
                 "SAMTOOLS_MERGE": {
+                    "samtools": 1.21
+                },
+                "SAMTOOLS_SORT": {
+                    "samtools": 1.21
+                },
+                "SAMTOOLS_STATS": {
                     "samtools": 1.21
                 },
                 "SUBREAD_FEATURECOUNTS_GENE": {
@@ -147,18 +174,39 @@
                 "coverage_graphs",
                 "coverage_graphs/cd4_REP1.minus.bigWig",
                 "coverage_graphs/cd4_REP1.plus.bigWig",
+                "coverage_graphs/cd4_REP1_mn.bw",
+                "coverage_graphs/cd4_REP1_pl.bw",
                 "coverage_graphs/cd4_REP2.minus.bigWig",
                 "coverage_graphs/cd4_REP2.plus.bigWig",
+                "coverage_graphs/cd4_REP2_mn.bw",
+                "coverage_graphs/cd4_REP2_pl.bw",
                 "coverage_graphs/cd4_REP3.minus.bigWig",
                 "coverage_graphs/cd4_REP3.plus.bigWig",
+                "coverage_graphs/cd4_REP3_mn.bw",
+                "coverage_graphs/cd4_REP3_pl.bw",
                 "coverage_graphs/cd4_REP4.minus.bigWig",
                 "coverage_graphs/cd4_REP4.plus.bigWig",
+                "coverage_graphs/cd4_REP4_mn.bw",
+                "coverage_graphs/cd4_REP4_pl.bw",
                 "coverage_graphs/jurkat_REP1.minus.bigWig",
                 "coverage_graphs/jurkat_REP1.plus.bigWig",
+                "coverage_graphs/jurkat_REP1_mn.bw",
+                "coverage_graphs/jurkat_REP1_pl.bw",
                 "coverage_graphs/jurkat_REP2.minus.bigWig",
                 "coverage_graphs/jurkat_REP2.plus.bigWig",
+                "coverage_graphs/jurkat_REP2_mn.bw",
+                "coverage_graphs/jurkat_REP2_pl.bw",
                 "multiqc",
                 "multiqc/multiqc_data",
+                "multiqc/multiqc_data/bbmap-covhist_plot.txt",
+                "multiqc/multiqc_data/bbmap.txt",
+                "multiqc/multiqc_data/fastp-seq-content-gc-plot_Read_1_After_filtering.txt",
+                "multiqc/multiqc_data/fastp-seq-content-gc-plot_Read_1_Before_filtering.txt",
+                "multiqc/multiqc_data/fastp-seq-content-n-plot_Read_1_After_filtering.txt",
+                "multiqc/multiqc_data/fastp-seq-content-n-plot_Read_1_Before_filtering.txt",
+                "multiqc/multiqc_data/fastp-seq-quality-plot_Read_1_After_filtering.txt",
+                "multiqc/multiqc_data/fastp-seq-quality-plot_Read_1_Before_filtering.txt",
+                "multiqc/multiqc_data/fastp_filtered_reads_plot.txt",
                 "multiqc/multiqc_data/fastqc-status-check-heatmap.txt",
                 "multiqc/multiqc_data/fastqc_adapter_content_plot.txt",
                 "multiqc/multiqc_data/fastqc_overrepresented_sequences_plot.txt",
@@ -180,8 +228,10 @@
                 "multiqc/multiqc_data/multiqc.parquet",
                 "multiqc/multiqc_data/multiqc_citations.txt",
                 "multiqc/multiqc_data/multiqc_data.json",
+                "multiqc/multiqc_data/multiqc_fastp.txt",
                 "multiqc/multiqc_data/multiqc_fastqc.txt",
-                "multiqc/multiqc_data/multiqc_featurecounts.txt",
+                "multiqc/multiqc_data/multiqc_featurecounts_featurecounts_genes.txt",
+                "multiqc/multiqc_data/multiqc_featurecounts_featurecounts_predicted.txt",
                 "multiqc/multiqc_data/multiqc_general_stats.txt",
                 "multiqc/multiqc_data/multiqc_rseqc_infer_experiment.txt",
                 "multiqc/multiqc_data/multiqc_rseqc_read_distribution.txt",
@@ -395,16 +445,28 @@
                 "jurkat.bed:md5,862a5e81119acc691845f3b426847401",
                 "cd4_REP1.minus.bigWig:md5,5280319275c98dcce023779fa389884d",
                 "cd4_REP1.plus.bigWig:md5,72ccab3173f2018a22a4b36841247ba2",
+                "cd4_REP1_mn.bw:md5,5938d3f206a298babb5327f5c0b88240",
+                "cd4_REP1_pl.bw:md5,34ca2f6e01f19a571ab699cfa8fafb8d",
                 "cd4_REP2.minus.bigWig:md5,5e748c794e037f441741f7f409c8c5ad",
                 "cd4_REP2.plus.bigWig:md5,08674d52e9eeb08807c33ed3e4b3d504",
+                "cd4_REP2_mn.bw:md5,e0022564805ed0039bce16dfba2b5aca",
+                "cd4_REP2_pl.bw:md5,60d57fcd241fca83f3f4cbdda2633054",
                 "cd4_REP3.minus.bigWig:md5,aa3f5e86c635e182f9173543751cfbfd",
                 "cd4_REP3.plus.bigWig:md5,b255ae7c47424c223c537d00ecc025b5",
+                "cd4_REP3_mn.bw:md5,e730dedcaded6227d5471b9bfc4ec66a",
+                "cd4_REP3_pl.bw:md5,ebce8ad0b51e794bce94b5e27c156e6f",
                 "cd4_REP4.minus.bigWig:md5,fc61c62613dc0f74a65c32419aba8f76",
                 "cd4_REP4.plus.bigWig:md5,ed00ad7a22c49860debc86cfa7ffb457",
+                "cd4_REP4_mn.bw:md5,da821ef400da4a1f629aeea914b24679",
+                "cd4_REP4_pl.bw:md5,bc20ad25bf688130a275b79f9d8138a9",
                 "jurkat_REP1.minus.bigWig:md5,d06c8015c996bf520fff17266fd01f84",
                 "jurkat_REP1.plus.bigWig:md5,7a02334f2c7300ffdb5a2253c0937390",
+                "jurkat_REP1_mn.bw:md5,e4aa40715fccb79dfc952c1276c09fe7",
+                "jurkat_REP1_pl.bw:md5,c8e083494c911814e8d9b2c4be4822b6",
                 "jurkat_REP2.minus.bigWig:md5,686f719978de948f7045acc95f9d1c82",
                 "jurkat_REP2.plus.bigWig:md5,cbe3fd38fe8f9508645bbfad83924212",
+                "jurkat_REP2_mn.bw:md5,2cadebf88597141bc1801b4cd400e773",
+                "jurkat_REP2_pl.bw:md5,6916b24cb313d5e114d7d1371ffcfb67",
                 "cd4_REP1.trimmed.fastp.json:md5,bd9a3344c1591d6be4d524451f9dca53",
                 "cd4_REP2.trimmed.fastp.json:md5,bc6e3f9ff7835f220535cc393b8eb25f",
                 "cd4_REP3.trimmed.fastp.json:md5,c9c3a1dd0a2ebac77c9d7c3b0daf3790",
@@ -422,7 +484,7 @@
                 "jurkat_chr21_1_unidirectional_peaks.bed:md5,862a5e81119acc691845f3b426847401"
             ]
         ],
-        "timestamp": "2026-12-16T20:49:34.03593341",
+        "timestamp": "2026-12-16T22:10:13.894187865",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "25.10.4"
