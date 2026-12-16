@@ -5,10 +5,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## dev - [date]
 
+### Added
+
+- [#220](https://github.com/nf-core/nascent/pull/220) - Add `force_completion_email` to send the completion email for runs launched from Seqera Platform
+
 ### Changed
 
 - [#196](https://github.com/nf-core/nascent/pull/196) - Strand-specific coverage is only written as deepTools bigWig files. The bedtools bedGraph files disagreed with the deepTools tracks ([#123](https://github.com/nf-core/nascent/issues/123)) and are no longer produced
 - [#235](https://github.com/nf-core/nascent/pull/235) - Update pipeline template to [nf-core/tools 4.2.2](https://github.com/nf-core/tools/releases/tag/4.2.2). This bumps FastQC 0.12.1 to 0.13.0, MultiQC 1.34 to 1.35, nf-schema 2.5.1 to 2.7.3 and nft-utils 0.0.3 to 1.2.1
+- [#220](https://github.com/nf-core/nascent/pull/220) - Replace the vendored `utils_nextflow_pipeline`, `utils_nfcore_pipeline` and `utils_nfschema_plugin` subworkflows with the [nf-core-utils](https://github.com/nf-core/nf-core-utils) 0.7.0 plugin. The completion email is now sent with Nextflow's [mail settings](https://www.nextflow.io/docs/latest/notifications.html#mail-configuration) and is skipped for runs launched from Seqera Platform unless `force_completion_email` is set
 
 ### Removed
 
