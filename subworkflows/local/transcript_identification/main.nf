@@ -114,13 +114,13 @@ workflow TRANSCRIPT_INDENTIFICATION {
     ch_versions = ch_versions.mix(BEDTOOLS_MERGE.out.versions.first())
 
     if (params.filter_bed) {
-        ch_filter_bed = Channel.from(params.filter_bed)
+        ch_filter_bed = Channel.of(params.filter_bed)
         BEDTOOLS_INTERSECT_FILTER(ch_identification_bed.combine(ch_filter_bed.first()), chrom_sizes.map { [[:], it] })
         ch_identification_bed = BEDTOOLS_INTERSECT_FILTER.out.intersect
         ch_versions = ch_versions.mix(BEDTOOLS_INTERSECT_FILTER.out.versions.first())
     }
     if (params.intersect_bed) {
-        ch_intersect_bed = Channel.from(params.intersect_bed)
+        ch_intersect_bed = Channel.of(params.intersect_bed)
         BEDTOOLS_INTERSECT(ch_identification_bed.combine(ch_intersect_bed.first()), chrom_sizes.map { [[:], it] })
         ch_identification_bed = BEDTOOLS_INTERSECT.out.intersect
         ch_versions = ch_versions.mix(BEDTOOLS_INTERSECT.out.versions.first())
