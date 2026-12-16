@@ -40,7 +40,7 @@ run_modules:
   - samtools
   - preseq
   - rseqc
-  - featureCounts
+  - featurecounts
   - homer
 
 custom_data:
