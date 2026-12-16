@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- [#235](https://github.com/nf-core/nascent/pull/235) - Restore the defaults for `--with_umi`, `--umitools_dedup_stats`, `--skip_trimming`, `--skip_alignment`, `--assay_type`, `--use_homer_uniqmap`, `--skip_grohmm`, `--grohmm_min_uts`, `--grohmm_max_uts`, `--grohmm_min_ltprobb`, `--grohmm_max_ltprobb`, `--filter_bed`, `--intersect_bed` and `--human_pangenomics_base` in `nextflow.config`, which the 4.0.2 template update dropped
+
 TODO Remove bedtools bedgraph
 TODO Add proseq flip strand
 
