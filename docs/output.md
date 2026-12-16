@@ -20,24 +20,23 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
   - [DRAGMAP](#dragmap) - Open-source software implementation of the DRAGEN mapper
   - [Bowtie 2](#bowtie-2) - A fast and sensitive gapped read aligner
   - [HISAT2](#hisat2) - A fast and sensitive gapped read aligner
+  - [STAR](#star) - Spliced read aligner
 - [Alignment post-processing](#alignment-post-processing)
   - [SAMtools](#samtools) - Sort and index alignments
   - [UMI-tools dedup](#umi-tools-dedup) - UMI-based deduplication
-  - [picard MarkDuplicates](#picard-markduplicates) - Duplicate read marking
 - [Quality control](#quality-control)
   - [RSeQC](#rseqc) - Various RNA-seq QC metrics
   - [Preseq](#preseq) - Estimation of library complexity
   - [BBMap](#bbmap) - Analyzes the sequencing coverage
 - [Coverage Graphs](#coverage-graphs)
-  - [BEDTools Genomecov](#bedtools-genomecov) - Create bedGraph coverage files
   - [deepTools bamcoverage](#deeptools-bamcoverage) - Create bigWig coverage files
 - [Transcript Identification](#transcript-identification)
   - [GroHMM](#grohmm) - Predicts transcripts from aligned GROSeq data in the form of bed files.
   - [HOMER](#homer) - Transcript identification from GROSeq data
   - [PINTS](#pints) - Identifies transcriptional regulatory elements (TREs) identified from nascent-transcript sequencing.
-  - [BEDTools Insersect](#bedtools-intersect) - Filtering of predicted TREs
+  - [BEDTools intersect](#bedtools-intersect) - Merging and filtering of predicted TREs
 - [Quantification](#quantification)
-  - [featureCounts](#featurecounts) - Read counting relative to gene biotype
+  - [featureCounts](#featurecounts) - Read counting over genes and predicted transcripts
 - [MultiQC](#multiqc) - Aggregate report describing results and QC from the whole pipeline
 - [Pipeline information](#pipeline-information) - Report metrics generated during the workflow execution
 
@@ -55,12 +54,6 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 </details>
 
 [FastQC](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/) gives general quality metrics about your sequenced reads. It provides information about the quality score distribution across your reads, per base sequence content (%A/T/G/C), adapter contamination and overrepresented sequences. For further reading and documentation see the [FastQC help pages](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/Help/).
-
-![MultiQC - FastQC sequence counts plot](images/mqc_fastqc_counts.png)
-
-![MultiQC - FastQC mean quality scores plot](images/mqc_fastqc_quality.png)
-
-![MultiQC - FastQC adapter content plot](images/mqc_fastqc_adapter.png)
 
 :::note
 The FastQC plots displayed in the MultiQC report shows _untrimmed_ reads. They may contain adapter sequence and potentially regions with low quality.
@@ -90,11 +83,12 @@ The FastQC plots displayed in the MultiQC report shows _untrimmed_ reads. They m
 <summary>Output files</summary>
 
 - `bwa/`
-  - `*.bam`: The original BAM file containing read alignments to the reference genome.
+  - `<SAMPLE>.sorted.bam`: Coordinate sorted BAM file containing read alignments to the reference genome.
+  - `<SAMPLE>.sorted.bam.bai`: BAI index file for the BAM file.
 
 </details>
 
-[BWA](https://github.com/lh3/bwa) is a software package for mapping low-divergent sequences against a large reference genome. The aligned reads are then coordinate-sorted is used for duplicate marking) with [samtools](https://www.htslib.org/doc/samtools.html).
+[BWA](https://github.com/lh3/bwa) is a software package for mapping low-divergent sequences against a large reference genome. The aligned reads are then coordinate-sorted with [samtools](https://www.htslib.org/doc/samtools.html).
 
 ### bwa-mem2
 
@@ -102,11 +96,12 @@ The FastQC plots displayed in the MultiQC report shows _untrimmed_ reads. They m
 <summary>Output files</summary>
 
 - `bwamem2/`
-  - `*.bam`: The original BAM file containing read alignments to the reference genome.
+  - `<SAMPLE>.sorted.bam`: Coordinate sorted BAM file containing read alignments to the reference genome.
+  - `<SAMPLE>.sorted.bam.bai`: BAI index file for the BAM file.
 
 </details>
 
-[BWA-mem2](https://github.com/bwa-mem2/bwa-mem2) is a software package for mapping low-divergent sequences against a large reference genome.The aligned reads are then coordinate-sorted with [samtools](https://www.htslib.org/doc/samtools.html).
+[BWA-mem2](https://github.com/bwa-mem2/bwa-mem2) is a software package for mapping low-divergent sequences against a large reference genome. The aligned reads are then coordinate-sorted with [samtools](https://www.htslib.org/doc/samtools.html).
 
 ### MiniBWA
 
@@ -129,7 +124,9 @@ The FastQC plots displayed in the MultiQC report shows _untrimmed_ reads. They m
 <summary>Output files</summary>
 
 - `dragmap/`
-  - `*.bam`: The original BAM file containing read alignments to the reference genome.
+  - `<SAMPLE>.sorted.bam`: Coordinate sorted BAM file containing read alignments to the reference genome.
+  - `<SAMPLE>.sorted.bam.bai`: BAI index file for the BAM file.
+- `dragmap/log/`
   - `*.dragmap.log`: Log of the stderr from the aligner
 
 </details>
@@ -142,7 +139,9 @@ The FastQC plots displayed in the MultiQC report shows _untrimmed_ reads. They m
 <summary>Output files</summary>
 
 - `bowtie2/`
-  - `*.bam`: The original BAM file containing read alignments to the reference genome.
+  - `<SAMPLE>.sorted.bam`: Coordinate sorted BAM file containing read alignments to the reference genome.
+  - `<SAMPLE>.sorted.bam.bai`: BAI index file for the BAM file.
+- `bowtie2/log/`
   - `*.bowtie2.log`: Log of the stderr from the aligner
 
 </details>
@@ -157,17 +156,34 @@ The aligned reads are then coordinate-sorted with [samtools](https://www.htslib.
 <summary>Output files</summary>
 
 - `hisat2/`
-  - `<SAMPLE>.bam`: The original BAM file containing read alignments to the reference genome.
+  - `<SAMPLE>.sorted.bam`: Coordinate sorted BAM file containing read alignments to the reference genome.
+  - `<SAMPLE>.sorted.bam.bai`: BAI index file for the BAM file.
 - `hisat2/log/`
-  - `*.log`: HISAT2 alignment report containing the mapping results summary.
-- `hisat2/unmapped/`
-  - `*.fastq.gz`: FastQ files containing unmapped reads will be placed in this directory.
+  - `*.hisat2.summary.log`: HISAT2 alignment report containing the mapping results summary.
 
 </details>
 
-[HISAT2](http://daehwankimlab.github.io/hisat2/) is a fast and sensitive alignment program for mapping next-generation sequencing reads (both DNA and RNA) to a population of human genomes as well as to a single reference genome. It introduced a new indexing scheme called a Hierarchical Graph FM index (HGFM) which when combined with several alignment strategies, enable rapid and accurate alignment of sequencing reads. The HISAT2 route through the pipeline is a good option if you have memory limitations on your compute. However, quantification isn't performed if using `--aligner hisat2` due to the lack of an appropriate option to calculate accurate expression estimates from HISAT2 derived genomic alignments. However, you can use this route if you have a preference for the alignment, QC and other types of downstream analysis compatible with the output of HISAT2.
+[HISAT2](http://daehwankimlab.github.io/hisat2/) is a fast and sensitive alignment program for mapping next-generation sequencing reads (both DNA and RNA) to a population of human genomes as well as to a single reference genome. It introduced a new indexing scheme called a Hierarchical Graph FM index (HGFM) which when combined with several alignment strategies, enable rapid and accurate alignment of sequencing reads. The HISAT2 route through the pipeline is a good option if you have memory limitations on your compute.
 
-You can choose to align your data with HISAT2 by providing the `--aligner hisat2` parameter.
+You can choose to align your data with HISAT2 by providing the `--aligner hisat2` parameter. The pipeline does not build a HISAT2 index, so `--hisat2_index` has to be provided unless the selected `--genome` defines one.
+
+### STAR
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `star/log/`
+  - `*.Log.final.out`: STAR alignment report containing the mapping results summary.
+  - `*.Log.out` and `*.Log.progress.out`: STAR log files containing detailed information about the run.
+  - `*.SJ.out.tab`: File containing filtered splice junctions detected after mapping the reads.
+- `star/samtools_stats/`
+  - SAMtools `<SAMPLE>_genome.flagstat`, `<SAMPLE>_genome.idxstats` and `<SAMPLE>_genome.stats` files generated from the alignment files.
+- `star/star/`
+  - STAR index generated by the pipeline when `--star_index` is not provided.
+
+</details>
+
+[STAR](https://github.com/alexdobin/STAR) is a read aligner designed for splice aware mapping typical of RNA sequencing data. You can choose to align your data with STAR by providing the `--aligner star` parameter. The aligned reads are then coordinate-sorted with [samtools](https://www.htslib.org/doc/samtools.html).
 
 ## Alignment post-processing
 
@@ -177,9 +193,8 @@ You can choose to align your data with HISAT2 by providing the `--aligner hisat2
 <summary>Output files</summary>
 
 - `<ALIGNER>/`
-  - `<SAMPLE>.sorted.bam`: If `--save_align_intermeds` is specified the original coordinate sorted BAM file containing read alignments will be placed in this directory.
-  - `<SAMPLE>.sorted.bam.bai`: If `--save_align_intermeds` is specified the BAI index file for the original coordinate sorted BAM file will be placed in this directory.
-  - `<SAMPLE>.sorted.bam.csi`: If `--save_align_intermeds --bam_csi_index` is specified the CSI index file for the original coordinate sorted BAM file will be placed in this directory.
+  - `<SAMPLE>.sorted.bam`: Coordinate sorted BAM file containing read alignments.
+  - `<SAMPLE>.sorted.bam.bai`: BAI index file for the coordinate sorted BAM file.
 - `<ALIGNER>/samtools_stats/`
   - SAMtools `<SAMPLE>.sorted.bam.flagstat`, `<SAMPLE>.sorted.bam.idxstats` and `<SAMPLE>.sorted.bam.stats` files generated from the alignment files.
 
@@ -196,46 +211,43 @@ The original BAM files generated by the selected alignment algorithm are further
 <details markdown="1">
 <summary>Output files</summary>
 
-- `<ALIGNER>/`
-  - `<SAMPLE>.umi_dedup.sorted.bam`: If `--save_umi_intermeds` is specified the UMI deduplicated, coordinate sorted BAM file containing read alignments will be placed in this directory.
-  - `<SAMPLE>.umi_dedup.sorted.bam.bai`: If `--save_umi_intermeds` is specified the BAI index file for the UMI deduplicated, coordinate sorted BAM file will be placed in this directory.
-  - `<SAMPLE>.umi_dedup.sorted.bam.csi`: If `--save_umi_intermeds --bam_csi_index` is specified the CSI index file for the UMI deduplicated, coordinate sorted BAM file will be placed in this directory.
 - `<ALIGNER>/umitools/`
   - `*_edit_distance.tsv`: Reports the (binned) average edit distance between the UMIs at each position.
   - `*_per_umi.tsv`: UMI-level summary statistics.
   - `*_per_umi_per_position.tsv`: Tabulates the counts for unique combinations of UMI and position.
-
-The content of the files above is explained in more detail in the [UMI-tools documentation](https://umi-tools.readthedocs.io/en/latest/reference/dedup.html#dedup-specific-options).
-
-</details>
-
-After extracting the UMI information from the read sequence (see [UMI-tools extract](#umi-tools-extract)), the second step in the removal of UMI barcodes involves deduplicating the reads based on both mapping and UMI barcode information using the UMI-tools `dedup` command. This will generate a filtered BAM file after the removal of PCR duplicates.
-
-### picard MarkDuplicates
-
-<details markdown="1">
-<summary>Output files</summary>
-
-- `<ALIGNER>/`
-  - `<SAMPLE>.markdup.sorted.bam`: Coordinate sorted BAM file after duplicate marking. This is the final post-processed BAM file and so will be saved by default in the results directory.
-  - `<SAMPLE>.markdup.sorted.bam.bai`: BAI index file for coordinate sorted BAM file after duplicate marking. This is the final post-processed BAM index file and so will be saved by default in the results directory.
-  - `<SAMPLE>.markdup.sorted.bam.csi`: CSI index file for coordinate sorted BAM file after duplicate marking. This is the final post-processed BAM index file and so will be saved by default in the results directory. Only generated if `--bam_csi_index` is specified as a parameter.
+- `<ALIGNER>/umitools/genomic_dedup_log/`
+  - `*.log`: Log of the UMI-tools `dedup` command.
 - `<ALIGNER>/samtools_stats/`
-  - SAMtools `<SAMPLE>.markdup.sorted.bam.flagstat`, `<SAMPLE>.markdup.sorted.bam.idxstats` and `<SAMPLE>.markdup.sorted.bam.stats` files generated from the duplicate marked alignment files.
-- `<ALIGNER>/picard_metrics/`
-  - `<SAMPLE>.markdup.sorted.MarkDuplicates.metrics.txt`: Metrics file from MarkDuplicates.
+  - SAMtools `<SAMPLE>.umi_dedup.sorted.bam.flagstat`, `<SAMPLE>.umi_dedup.sorted.bam.idxstats` and `<SAMPLE>.umi_dedup.sorted.bam.stats` files generated from the deduplicated alignment files.
+
+The `*.tsv` files are only generated if `--umitools_dedup_stats` is specified. Their content is explained in more detail in the [UMI-tools documentation](https://umi-tools.readthedocs.io/en/latest/reference/dedup.html#dedup-specific-options).
 
 </details>
 
-Unless you are using [UMIs](https://emea.illumina.com/science/sequencing-method-explorer/kits-and-arrays/umi.html) it is not possible to establish whether the fragments you have sequenced from your sample were derived via true biological duplication (i.e. sequencing independent template fragments) or as a result of PCR biases introduced during the library preparation. By default, the pipeline uses [picard MarkDuplicates](https://broadinstitute.github.io/picard/command-line-overview.html#MarkDuplicates) to _mark_ the duplicate reads identified amongst the alignments to allow you to guage the overall level of duplication in your samples. However, for RNA-seq data it is not recommended to physically remove duplicate reads from the alignments (unless you are using UMIs) because you expect a significant level of true biological duplication that arises from the same fragments being sequenced from for example highly expressed genes. You can skip this step via the `--skip_markduplicates` parameter.
-
-![MultiQC - Picard MarkDuplicates metrics plot](images/mqc_picard_markduplicates.png)
+If `--with_umi` is specified, the reads are deduplicated based on both mapping and UMI barcode information using the UMI-tools `dedup` command. The UMIs have to be in the read names already, for example by passing the fastp UMI options through `ext.args`. The deduplicated alignments are used for all downstream steps.
 
 ## Quality control
 
 ### RSeQC
 
-[RSeQC](<(http://rseqc.sourceforge.net/)>) is a package of scripts designed to evaluate the quality of RNA-seq data. This pipeline runs several, but not all RSeQC scripts. You can tweak the supported scripts you would like to run by adjusting the `--rseqc_modules` parameter which by default will run all of the following: `bam_stat.py`, `inner_distance.py`, `infer_experiment.py`, `junction_annotation.py`, `junction_saturation.py`,`read_distribution.py` and `read_duplication.py`.
+<details markdown="1">
+<summary>Output files</summary>
+
+- `quality_control/rseqc/infer_experiment/`
+  - `*.infer_experiment.txt`: File containing fraction of reads mapping to given strandedness configurations.
+- `quality_control/rseqc/read_distribution/`
+  - `*.read_distribution.txt`: File containing fraction of reads mapping to genome feature e.g. CDS exon, 5’UTR exon, 3’ UTR exon, Intron, Intergenic etc.
+- `quality_control/rseqc/read_duplication/pdf/`
+  - `*.DupRate_plot.pdf`: PDF file containing read duplication plot.
+- `quality_control/rseqc/read_duplication/rscript/`
+  - `*.DupRate_plot.r`: R script used to generate plot.
+- `quality_control/rseqc/read_duplication/xls/`
+  - `*.pos.DupRate.xls`: Read duplication rate determined from mapping position of read. First column is "occurrence" or duplication times, second column is number of uniquely mapped reads.
+  - `*.seq.DupRate.xls`: Read duplication rate determined from sequence of read. First column is "occurrence" or duplication times, second column is number of uniquely mapped reads.
+
+</details>
+
+[RSeQC](http://rseqc.sourceforge.net/) is a package of scripts designed to evaluate the quality of RNA-seq data. This pipeline runs `infer_experiment.py`, `read_distribution.py` and `read_duplication.py`.
 
 The majority of RSeQC scripts generate output files which can be plotted and summarised in the MultiQC report.
 
@@ -261,7 +273,7 @@ The [Preseq](http://smithlabresearch.org/software/preseq/) package is aimed at p
 <details markdown="1">
 <summary>Output files</summary>
 
-- `quality_control/bbmap/`
+- `quality_control/bbsplit/`
   - `*.coverage.hist.txt`: Histogram of read coverage over each chromosome
   - `*.coverage.stats.txt`: Coverage stats broken down by chromosome including %GC, pos/neg read coverage, total coverage, etc.
 
@@ -270,18 +282,6 @@ The [Preseq](http://smithlabresearch.org/software/preseq/) package is aimed at p
 [BBMap](https://github.com/BioInfoTools/BBMap/blob/master/sh/pileup.sh) includes a tool called `pileup`, which analyzes the sequencing coverage for each sample.
 
 ## Coverage Graphs
-
-### BEDTools Genomecov
-
-<details markdown="1">
-<summary>Output files</summary>
-
-- `coverage_graphs/`
-  - `*.minus.bedGraph`: Sample coverage file (negative strand only) in bedGraph format
-  - `*.plus.bedGraph`: Sample coverage file (positive strand only) in bedGraph format
-  - `*.dreg.bedGraph`: Sample coverage file (dreg) in bedGraph format prepared using proseq2.0 pipeline
-
-</details>
 
 ### deepTools bamcoverage
 
@@ -354,6 +354,7 @@ PINTS is run once per contig of the reference genome and the results are concate
   - `*.eval.txt`: Evaluation of HMM Annotations
   - `*.final.transcripts.bed`: Predicted transcripts
   - `*.tdFinal.txt`: Final quality metrics
+  - `*.tdFinal_mqc.csv`: Data used for the TD plot
   - `*.tdplot_mqc.png`: TD plot included in MultiQC
   - `*.transcripts.txt`: Predicted transcripts in txt form
   - `*.tuning.csv`: The tuning csv that was used
@@ -361,7 +362,7 @@ PINTS is run once per contig of the reference genome and the results are concate
 </details>
 
 [GroHMM](https://www.bioconductor.org/packages/release/bioc/html/groHMM.html) is a computational tool for identifying unannotated and cell type-specific transcription units from GRO-seq data. The pipeline will predict, and then repair transcripts based on known errors to generate a final set of transcripts (in the form of a bed file) for further analysis.
-By default, tuning will be performed by inputting a preset comma-separated values file with two columns, each identifying tuning parameters - LtProbB and UTS. These refer to the log-transformed transition probability of switching from transcribed state to non-transcribed state and variance of the emission probability for reads in the non-transcribed state, respectively. The output of the tuning file, also a comma-separated values file, will list out the sum of errors and error rate per called transcript, which will enable Nextflow to specify optimal UTS and LtProbB values for the subsequent transcript identification step. The user may also choose to provide their own list of hold-out parameters to test (in the format of a .csv file), or skip the tuning process altogether due to time constraints. If the tuning process is skipped ('--skip_tuning') then the user may indicate the specific holdout parameters to use ('--uts' and '--ltprobb') or choose to use the default parameters.
+Tuning is performed for every combination of the hold-out parameters LtProbB and UTS within the ranges given by `--grohmm_min_ltprobb`/`--grohmm_max_ltprobb` and `--grohmm_min_uts`/`--grohmm_max_uts`. These refer to the log-transformed transition probability of switching from transcribed state to non-transcribed state and variance of the emission probability for reads in the non-transcribed state, respectively. The resulting tuning file, a comma-separated values file, lists the sum of errors and error rate per called transcript, and the combination with the lowest error rate is used for the subsequent transcript identification step. See the [usage documentation](usage.md#grohmm) for how to restrict the tuning to a single combination. groHMM only runs for `--assay_type GROseq` and can be skipped with `--skip_grohmm`.
 The transcript calling step will use the two-state hidden Markov model (HMM) which GroHMM employs in order to identify boundaries of transcription across the genome in a de-novo manner. The output is a .bed file of transcripts used in downstream analysis.
 
 For more information about how to use GROHMM, see the [tutorial](https://www.bioconductor.org/packages/release/bioc/vignettes/groHMM/inst/doc/groHMM.pdf) or [documentation](https://www.bioconductor.org/packages/release/bioc/manuals/groHMM/man/groHMM.pdf).
@@ -371,12 +372,16 @@ For more information about how to use GROHMM, see the [tutorial](https://www.bio
 <details markdown="1">
 <summary>Output files</summary>
 
-- `bedtools/`
-  - `*_filtered.bed`:
+- `transcript_identification/merged/`
+  - `*_merged.bed`: PINTS unidirectional TREs of all chromosomes, sorted and merged.
+- `transcript_identification/filtered/`
+  - `*_filtered.bed`: Predicted transcripts that do not overlap the regions in `--filter_bed`.
+- `transcript_identification/intersect/`
+  - `*_intersect.bed`: Predicted transcripts that overlap the regions in `--intersect_bed`.
 
 </details>
 
-The pipeline optionally takes a `filter_bed`, which can then be used to filter the predicted transcripts before counting is performed. This could be promoter regions to drop or histone modifications, such as **H3K4me1** and **H3K27ac**, which are often associated with enhancers.
+The pipeline optionally takes a `filter_bed`, which can then be used to filter the predicted transcripts before counting is performed, for example promoter regions to drop. It also optionally takes an `intersect_bed` with regions the predicted transcripts have to overlap, for example histone modifications such as **H3K4me1** and **H3K27ac**, which are often associated with enhancers.
 
 From the [PINTS documentation](https://pints.yulab.org/tre_calling):
 
@@ -399,11 +404,12 @@ They've also created some bed files that might be useful for analysis.
 <details markdown="1">
 <summary>Output files</summary>
 
-- `quantification/featurecounts/`
-  - `gene/*.featureCounts.txt`: featureCounts biotype-level quantification results for each sample.
-  - `gene/*.featureCounts.txt.summary`: featureCounts summary file containing overall statistics about the counts.
-  - `nascent/*.featureCounts.txt`: featureCounts of nascent transcripts quantification results for each sample.
-  - `nascent/*.featureCounts.txt.summary`: featureCounts summary file of the nascent transcripts containing overall statistics about the counts.
+- `quantification/gene/`
+  - `*.featureCounts.txt`: featureCounts gene-level quantification results for each group of samples.
+  - `*.featureCounts.txt.summary`: featureCounts summary file containing overall statistics about the counts.
+- `quantification/nascent/`
+  - `*.featureCounts.txt`: featureCounts quantification results of the predicted nascent transcripts for each group of samples.
+  - `*.featureCounts.txt.summary`: featureCounts summary file of the nascent transcripts containing overall statistics about the counts.
 
 </details>
 
@@ -427,7 +433,7 @@ They've also created some bed files that might be useful for analysis.
 
 </details>
 
-A number of genome-specific files are generated by the pipeline because they are required for the downstream processing of the results. If the `--save_reference` parameter is provided then these will be saved in the `genome/` directory. It is recommended to use the `--save_reference` parameter if you are using the pipeline to build new indices so that you can save them somewhere locally. The index building step can be quite a time-consuming process and it permits their reuse for future runs of the pipeline to save disk space.
+A number of genome-specific files are generated by the pipeline because they are required for the downstream processing of the results. If the `--save_reference` parameter is provided then these will be saved in the `reference/` directory. It is recommended to use the `--save_reference` parameter if you are using the pipeline to build new indices so that you can save them somewhere locally. The index building step can be quite a time-consuming process and it permits their reuse for future runs of the pipeline to save disk space.
 
 ### MultiQC
 
