@@ -32,35 +32,35 @@ input:
         type: file
         description: BAM file to generate bigWig files from
         pattern: "*.{bam}"
-    - chr_name:
-        type: string
-        description: Optional chromosome name prefix to filter
   - assay_type:
       type: string
-      description: Type of experiment (CoPRO/GROcap/GROseq/PROcap/PROseq)
-  - norm_factor:
-      type: float
-      description: Normalization factor for signal
-  - rpm_normalize:
-      type: boolean
-      description: Whether to apply RPM normalization
-  - reverse_complement:
-      type: boolean
-      description: Whether the reads represent the reverse complement of nascent RNAs
+      description: Type of experiment, passed to `--exp-type` (e.g. CoPRO, GROcap, GROseq, PROcap, PROseq)
 output:
-  - meta:
-      type: map
-      description: |
-        Groovy Map containing sample information
-        e.g. [ id:'test', single_end:false ]
-  - bigwigs:
-      type: file
-      description: Two strand-specific bigWig files (forward and reverse)
-      pattern: "*_{pl,mn}.bw"
-  - versions:
-      type: file
-      description: File containing software versions
-      pattern: "versions.yml"
+  plus_bw:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*_pl.bw":
+          type: file
+          description: bigWig file with the signal on the plus strand
+          pattern: "*_pl.bw"
+  minus_bw:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*_mn.bw":
+          type: file
+          description: bigWig file with the signal on the minus strand
+          pattern: "*_mn.bw"
+  versions:
+    - versions.yml:
+        type: file
+        description: File containing software versions
+        pattern: "versions.yml"
 authors:
   - "@hyulab"
   - "@edmiller01"
