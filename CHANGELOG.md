@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#95](https://github.com/nf-core/nascent/issues/95) - Warn when a transcript identification BED file is empty and therefore left out of the quantification
 - [#102](https://github.com/nf-core/nascent/issues/102) - Concatenate the per-contig PINTS BED files in a stable order, so the input of `bedtools sort` is the same on every run
 - [#188](https://github.com/nf-core/nascent/issues/188) - Add author and license information to the groHMM scripts in `bin/` and remove the unused `fasta2gtf.py` and `filter_gtf_for_genes_in_genome.py`
+- Pass only the BAM file to PINTS visualizer. The extra index made every run that reaches the coverage graphs fail on Nextflow 26.04 and later with `Input tuple does not match tuple declaration` (Nextflow 25.10 only warns).
 
 TODO Remove bedtools bedgraph
 TODO Add proseq flip strand
