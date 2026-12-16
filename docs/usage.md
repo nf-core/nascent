@@ -200,7 +200,7 @@ For more info check the [Homer GRO-seq Tutorial](http://homer.ucsd.edu/homer/ngs
 The typical command for running the pipeline is as follows:
 
 ```bash
-nextflow run nf-core/nascent --input ./samplesheet.csv --outdir ./results --genome GRCh37 -profile docker
+nextflow run nf-core/nascent --input ./samplesheet.csv --outdir ./results --genome GRCh37 --assay_type GROseq -profile docker
 ```
 
 This will launch the pipeline with the `docker` configuration profile. See below for more information about profiles.
@@ -233,6 +233,7 @@ with:
 input: './samplesheet.csv'
 outdir: './results/'
 genome: 'GRCh37'
+assay_type: 'GROseq'
 <...>
 ```
 
