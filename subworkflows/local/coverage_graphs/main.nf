@@ -37,8 +37,10 @@ workflow COVERAGE_GRAPHS {
     ch_plus_minus = DEEPTOOLS_BAMCOVERAGE_PLUS.out.bigwig.join(DEEPTOOLS_BAMCOVERAGE_MINUS.out.bigwig)
 
     if (params.assay_type in ["PROseq", "PROcap"]) {
+        // FIXME FLIP_STRAND declares a single bigWig, so only the plus strand has ever been staged.
+        // Pass it explicitly: Nextflow >=26.04 rejects the [meta, plus, minus] tuple outright.
         FLIP_STRAND(
-            ch_plus_minus
+            ch_plus_minus.map { meta, plus, _minus -> [meta, plus] }
         )
         ch_versions = ch_versions.mix(FLIP_STRAND.out.versions.first())
         ch_plus_minus = FLIP_STRAND.out.flipped_bigwig
