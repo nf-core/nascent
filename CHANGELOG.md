@@ -7,14 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [#196](https://github.com/nf-core/nascent/pull/196) - Strand-specific coverage is only written as deepTools bigWig files. The bedtools bedGraph files disagreed with the deepTools tracks ([#123](https://github.com/nf-core/nascent/issues/123)) and are no longer produced
 - [#235](https://github.com/nf-core/nascent/pull/235) - Update pipeline template to [nf-core/tools 4.2.2](https://github.com/nf-core/tools/releases/tag/4.2.2). This bumps FastQC 0.12.1 to 0.13.0, MultiQC 1.34 to 1.35, nf-schema 2.5.1 to 2.7.3 and nft-utils 0.0.3 to 1.2.1
 
 ### Removed
 
 - [#235](https://github.com/nf-core/nascent/pull/235) - Remove the unused `--hook_url` parameter and its Slack and Teams report templates, which the nf-core template no longer ships
+- Unused `assets/adapters.fa` and `assets/tuningparamstotest.csv`
 
 ### Added
 
+- [#221](https://github.com/nf-core/nascent/pull/221) - Add the MiniBWA aligner (`--aligner minibwa`, `--minibwa_index`)
+- [#196](https://github.com/nf-core/nascent/pull/196) - Add PINTS visualizer, which writes bigWig files of the RNA ends that PINTS calls peaks on to `coverage_graphs/*_pl.bw` and `coverage_graphs/*_mn.bw`
+- [#196](https://github.com/nf-core/nascent/pull/196) - Add a step that is meant to swap the strands of the coverage bigWig files for PROseq and PROcap. It does not change the tracks yet, see [#115](https://github.com/nf-core/nascent/issues/115)
 - [#215](https://github.com/nf-core/nascent/issues/215) - Add `--pints_skip_contigs` to control which contigs PINTS is not run on
 
 ### Fixed
@@ -29,20 +34,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#102](https://github.com/nf-core/nascent/issues/102) - Concatenate the per-contig PINTS BED files in a stable order, so the input of `bedtools sort` is the same on every run
 - [#188](https://github.com/nf-core/nascent/issues/188) - Add author and license information to the groHMM scripts in `bin/` and remove the unused `fasta2gtf.py` and `filter_gtf_for_genes_in_genome.py`
 - Pass only the BAM file to PINTS visualizer. The extra index made every run that reaches the coverage graphs fail on Nextflow 26.04 and later with `Input tuple does not match tuple declaration` (Nextflow 25.10 only warns).
-
-TODO Remove bedtools bedgraph
-TODO Add proseq flip strand
-
 - [#223](https://github.com/nf-core/nascent/pull/223) - Restore the pipeline parameter defaults, the `hisat2`, `uniqmap` and CHM13 iGenomes entries, the `test`/`test_full` profiles and the usage documentation that were overwritten when the nf-core/tools 4.0.2 template was applied
 - Fix `--bowtie2_index` and `--dragmap` failing with `Path value cannot be null` when pointing to a `.tar.gz` archive
 - Fix groHMM failing with `Missing process or function set` on Nextflow 26
 - Fail with a clear message when `--aligner hisat2` is used without a HISAT2 index
 - Use `--publish_dir_mode` for the DRAGMAP logs
 - Output documentation and README pipeline summary now describe the files and steps of the current workflow
-
-### Removed
-
-- Unused `assets/adapters.fa` and `assets/tuningparamstotest.csv`
+- Report the versions of all tools in `pipeline_info/nf_core_nascent_software_mqc_versions.yml` and the MultiQC report. STAR was missing for `--aligner star`, the samtools steps for `--aligner bwa`, and all but one of the HOMER steps and `BED2SAF` for every run
+- Show fastp, HISAT2, UMI-tools and BBMap pileup results in the MultiQC report, and stop MultiQC from ignoring the Bowtie 2 and STAR logs
+- Show the featureCounts results for genes and for predicted transcripts as two MultiQC sections. They used to overwrite each other because both are named after the same BAM files
+- Publish the PINTS visualizer bigWig files, which never left the work directory
+- Register the `test_grocap` and `test_copro` profiles again and restore the DOI and contributors in the pipeline manifest, all lost in the 4.0.2 template update
+- Print the banner and citation footer once instead of twice for `--help` and at the start of a run
+- Remove the "Access to undefined parameter" warnings for `save_unaligned` and `extra_star_align_args` in STAR runs. Neither was ever a pipeline parameter; use `ext.args` of `STAR_ALIGN` in a custom config to change the STAR arguments
+- Pin the same PINTS version (1.1.13) in the conda environment of PINTS visualizer as in its container
+- Usage documentation no longer claims that spaces in sample names are converted to underscores. They are rejected by the samplesheet validation
 
 ## v2.3.0 - 2025-05-06
 
