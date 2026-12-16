@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#215](https://github.com/nf-core/nascent/issues/215) - Read the contigs to run PINTS on from the chromosome sizes file instead of parsing the genome FASTA a second time
 - [#95](https://github.com/nf-core/nascent/issues/95) - Warn when a transcript identification BED file is empty and therefore left out of the quantification
 - [#102](https://github.com/nf-core/nascent/issues/102) - Concatenate the per-contig PINTS BED files in a stable order, so the input of `bedtools sort` is the same on every run
+- [#188](https://github.com/nf-core/nascent/issues/188) - Add author and license information to the groHMM scripts in `bin/` and remove the unused `fasta2gtf.py` and `filter_gtf_for_genes_in_genome.py`
 
 TODO Remove bedtools bedgraph
 TODO Add proseq flip strand
