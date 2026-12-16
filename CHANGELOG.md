@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 
 - [#235](https://github.com/nf-core/nascent/pull/235) - Remove the unused `--hook_url` parameter and its Slack and Teams report templates, which the nf-core template no longer ships
+
 ### Added
 
 - [#215](https://github.com/nf-core/nascent/issues/215) - Add `--pints_skip_contigs` to control which contigs PINTS is not run on
