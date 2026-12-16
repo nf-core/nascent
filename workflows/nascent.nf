@@ -217,6 +217,9 @@ workflow NASCENT {
         ch_versions = ch_versions.mix(FASTQ_ALIGN_BOWTIE2.out.versions)
     }
     else if (!params.skip_alignment && params.aligner == 'hisat2') {
+        if (!ch_hisat2_index) {
+            error("--aligner hisat2 requires a pre-built index: provide --hisat2_index or a --genome that defines one. The pipeline does not build HISAT2 indices.")
+        }
         if (ch_hisat2_index.endsWith('.tar.gz')) {
             ch_hisat2_index = UNTAR_HISAT2_INDEX([[:], ch_hisat2_index]).untar
             ch_versions = ch_versions.mix(UNTAR_HISAT2_INDEX.out.versions)
