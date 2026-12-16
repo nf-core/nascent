@@ -5,10 +5,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## dev - [date]
 
-### Added
-
-- [#220](https://github.com/nf-core/nascent/pull/220) - Add `force_completion_email` to send the completion email for runs launched from Seqera Platform
-
 ### Changed
 
 - [#196](https://github.com/nf-core/nascent/pull/196) - Strand-specific coverage is only written as deepTools bigWig files. The bedtools bedGraph files disagreed with the deepTools tracks ([#123](https://github.com/nf-core/nascent/issues/123)) and are no longer produced
@@ -26,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#196](https://github.com/nf-core/nascent/pull/196) - Add PINTS visualizer, which writes bigWig files of the RNA ends that PINTS calls peaks on to `coverage_graphs/*_pl.bw` and `coverage_graphs/*_mn.bw`
 - [#196](https://github.com/nf-core/nascent/pull/196) - Add a step that is meant to swap the strands of the coverage bigWig files for PROseq and PROcap. It does not change the tracks yet, see [#115](https://github.com/nf-core/nascent/issues/115)
 - [#215](https://github.com/nf-core/nascent/issues/215) - Add `--pints_skip_contigs` to control which contigs PINTS is not run on
+- [#220](https://github.com/nf-core/nascent/pull/220) - Add `force_completion_email` to send the completion email for runs launched from Seqera Platform
 
 ### Fixed
 
