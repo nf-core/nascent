@@ -11,9 +11,7 @@ lint:
     - assets/nf-core-nascent_logo_light.png
     - docs/images/nf-core-nascent_logo_light.png
     - .github/PULL_REQUEST_TEMPLATE.md
-  nextflow_config: false
   nfcore_components: false
-  schema_params: false
 nf_core_version: 4.2.2
 repository_type: pipeline
 template:
