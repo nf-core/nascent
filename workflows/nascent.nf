@@ -14,6 +14,7 @@ include { QUALITY_CONTROL                                          } from '../su
 include { COVERAGE_GRAPHS                                          } from '../subworkflows/local/coverage_graphs'
 include { TRANSCRIPT_INDENTIFICATION                               } from '../subworkflows/local/transcript_identification'
 
+include { CAT_FASTQ                                                } from '../modules/nf-core/cat/fastq/main'
 include { FASTP                                                    } from '../modules/nf-core/fastp/main'
 include { UNTAR as UNTAR_HISAT2_INDEX                              } from '../modules/nf-core/untar/main'
 include { UNTAR as UNTAR_STAR_INDEX                                } from '../modules/nf-core/untar/main'
@@ -90,10 +91,26 @@ workflow NASCENT {
     ch_fasta = PREPARE_GENOME.out.fasta.map { fasta -> [[id: fasta.baseName], fasta] }
 
     //
+    // MODULE: Concatenate FastQ files from the same sample if required
+    //
+    // A sample sequenced once has one FastQ (single-end) or two (paired-end).
+    // Anything more means the sample was sequenced across multiple runs/lanes.
+    ch_samplesheet
+        .branch { meta, fastqs ->
+            single: fastqs.size() == (meta.single_end ? 1 : 2)
+            multiple: true
+        }
+        .set { ch_fastq }
+
+    CAT_FASTQ(ch_fastq.multiple)
+    ch_cat_fastq = CAT_FASTQ.out.reads.mix(ch_fastq.single)
+    ch_versions = ch_versions.mix(CAT_FASTQ.out.versions.first())
+
+    //
     // MODULE: Run FastQC
     //
     FASTQC(
-        ch_samplesheet
+        ch_cat_fastq
     )
     ch_multiqc_files = ch_multiqc_files.mix(FASTQC.out.zip.collect { it[1] })
     ch_fastqc_versions = FASTQC.out.versions_fastqc.map { process, tool, version ->
@@ -102,12 +119,12 @@ workflow NASCENT {
 
     ch_reads = Channel.empty()
     if (!params.skip_trimming) {
-        FASTP(ch_samplesheet, [], false, false, false)
+        FASTP(ch_cat_fastq, [], false, false, false)
         ch_reads = FASTP.out.reads
         ch_versions = ch_versions.mix(FASTP.out.versions.first())
     }
     else {
-        ch_reads = ch_samplesheet
+        ch_reads = ch_cat_fastq
     }
 
     //

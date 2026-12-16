@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#235](https://github.com/nf-core/nascent/pull/235) - Restore the defaults for `--with_umi`, `--umitools_dedup_stats`, `--skip_trimming`, `--skip_alignment`, `--assay_type`, `--use_homer_uniqmap`, `--skip_grohmm`, `--grohmm_min_uts`, `--grohmm_max_uts`, `--grohmm_min_ltprobb`, `--grohmm_max_ltprobb`, `--filter_bed`, `--intersect_bed` and `--human_pangenomics_base` in `nextflow.config`, which the 4.0.2 template update dropped
 - Pass only the BAM file to PINTS visualizer. The extra index made every run that reaches the coverage graphs fail on Nextflow 26.04 and later with `Input tuple does not match tuple declaration` (Nextflow 25.10 only warns).
 - [#235](https://github.com/nf-core/nascent/pull/235) - Pass only the plus strand bigWig to `FLIP_STRAND`, which is all it ever staged. With `--assay_type PROseq` or `PROcap` the three-element tuple made runs fail on Nextflow 26.04 and later with `Input tuple does not match tuple declaration`. The module still does not swap the strands.
+- [#143](https://github.com/nf-core/nascent/issues/143), [#159](https://github.com/nf-core/nascent/issues/159) - Concatenate the FastQ files of samples that were sequenced across multiple runs before trimming and alignment. Previously all but one run were silently dropped by fastp, single-end runs were aligned as a read pair with `--skip_trimming`, and runs sharing a file name failed with an input file name collision.
 
 TODO Remove bedtools bedgraph
 TODO Add proseq flip strand
