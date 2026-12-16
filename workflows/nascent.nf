@@ -148,7 +148,7 @@ workflow NASCENT {
         ch_samtools_flagstat = FASTQ_ALIGN_BWA.out.flagstat
         ch_samtools_idxstats = FASTQ_ALIGN_BWA.out.idxstats
 
-        ch_versions = ch_versions.mix(FASTQ_ALIGN_BWA.out.versions.first())
+        ch_versions = ch_versions.mix(FASTQ_ALIGN_BWA.out.versions)
     }
     else if (!params.skip_alignment && params.aligner == 'bwamem2') {
         ALIGN_BWAMEM2(
@@ -246,6 +246,7 @@ workflow NASCENT {
                 ch_fasta,
                 PREPARE_GENOME.out.gtf.map { [[:], it] }
             ).index
+            ch_versions = ch_versions.mix(STAR_GENOMEGENERATE.out.versions)
         }
         else if (ch_star_index.endsWith('.tar.gz')) {
             ch_star_index = UNTAR_STAR_INDEX([[:], ch_star_index]).untar
@@ -273,6 +274,7 @@ workflow NASCENT {
         ch_multiqc_files = ch_multiqc_files.mix(FASTQ_ALIGN_STAR.out.flagstat.collect { it[1] })
         ch_multiqc_files = ch_multiqc_files.mix(FASTQ_ALIGN_STAR.out.idxstats.collect { it[1] })
         ch_multiqc_files = ch_multiqc_files.mix(ch_star_log.collect { it[1] })
+        ch_versions = ch_versions.mix(FASTQ_ALIGN_STAR.out.versions)
     }
 
     if (params.with_umi) {
@@ -346,11 +348,14 @@ workflow NASCENT {
     ch_homer_multiqc = ch_homer_multiqc.mix(TRANSCRIPT_INDENTIFICATION.out.homer_tagdir)
     ch_versions = ch_versions.mix(TRANSCRIPT_INDENTIFICATION.out.versions)
 
+    BED2SAF(
+        TRANSCRIPT_INDENTIFICATION.out.transcript_beds
+    )
+    ch_versions = ch_versions.mix(BED2SAF.out.versions.first())
+
     SUBREAD_FEATURECOUNTS_PREDICTED(
         ch_group_bam.combine(
-            BED2SAF(
-                TRANSCRIPT_INDENTIFICATION.out.transcript_beds
-            ).saf.map { it[1] }
+            BED2SAF.out.saf.map { it[1] }
         )
     )
     ch_versions = ch_versions.mix(SUBREAD_FEATURECOUNTS_PREDICTED.out.versions.first())

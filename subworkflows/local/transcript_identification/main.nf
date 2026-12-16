@@ -52,7 +52,7 @@ workflow TRANSCRIPT_INDENTIFICATION {
         GROHMM(group_bam_bai, gxf)
         ch_identification_bed = ch_identification_bed.mix(GROHMM.out.bed)
         grohmm_td_plot = GROHMM.out.td_plot
-        ch_versions = ch_versions.mix(GROHMM.out.versions.first())
+        ch_versions = ch_versions.mix(GROHMM.out.versions)
     }
 
 
@@ -64,7 +64,7 @@ workflow TRANSCRIPT_INDENTIFICATION {
         ch_identification_bed = ch_identification_bed.mix(HOMER_GROSEQ.out.bed)
         homer_peaks = HOMER_GROSEQ.out.peaks
         homer_tagdir = HOMER_GROSEQ.out.tagdir
-        ch_versions = ch_versions.mix(HOMER_GROSEQ.out.versions.first())
+        ch_versions = ch_versions.mix(HOMER_GROSEQ.out.versions)
     }
 
     // Scatter the chromosomes
