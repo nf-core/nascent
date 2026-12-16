@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 
 - [#235](https://github.com/nf-core/nascent/pull/235) - Remove the unused `--hook_url` parameter and its Slack and Teams report templates, which the nf-core template no longer ships
+### Added
+
+- [#215](https://github.com/nf-core/nascent/issues/215) - Add `--pints_skip_contigs` to control which contigs PINTS is not run on
 
 ### Fixed
 
@@ -19,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pass only the BAM file to PINTS visualizer. The extra index made every run that reaches the coverage graphs fail on Nextflow 26.04 and later with `Input tuple does not match tuple declaration` (Nextflow 25.10 only warns).
 - [#235](https://github.com/nf-core/nascent/pull/235) - Pass only the plus strand bigWig to `FLIP_STRAND`, which is all it ever staged. With `--assay_type PROseq` or `PROcap` the three-element tuple made runs fail on Nextflow 26.04 and later with `Input tuple does not match tuple declaration`. The module still does not swap the strands.
 - [#143](https://github.com/nf-core/nascent/issues/143), [#159](https://github.com/nf-core/nascent/issues/159) - Concatenate the FastQ files of samples that were sequenced across multiple runs before trimming and alignment. Previously all but one run were silently dropped by fastp, single-end runs were aligned as a read pair with `--skip_trimming`, and runs sharing a file name failed with an input file name collision.
+- [#215](https://github.com/nf-core/nascent/issues/215) - PINTS no longer runs on (and fails for) unplaced, unlocalized, alternate and decoy contigs. The list of skipped contigs was compared as exact names, so `_random` and `chrUn_` never matched anything, and GenBank-style names such as `GL000226.1` and `KI270442.1` were not covered at all.
+- [#215](https://github.com/nf-core/nascent/issues/215) - Read the contigs to run PINTS on from the chromosome sizes file instead of parsing the genome FASTA a second time
 
 TODO Remove bedtools bedgraph
 TODO Add proseq flip strand

@@ -131,6 +131,13 @@
                     "fa_icon": "fas fa-eye-slash",
                     "default": false
                 },
+                "pints_skip_contigs": {
+                    "type": "string",
+                    "description": "Regular expression for the contigs that PINTS should not be run on.",
+                    "fa_icon": "fas fa-eye-slash",
+                    "help_text": "PINTS is run once per contig in the genome FASTA and fails on contigs without any signal, which is typical for unplaced, unlocalized, alternate and decoy contigs. Contigs whose name contains a match for this regular expression are skipped. The default skips `chrY`, `chrM`, `chrEBV`, `chrUn_*`, `*_random`, `*_alt`, `*_fix`, `*_decoy` and GenBank-style scaffold names such as `GL000226.1` or `KI270442.1`. Set your own expression (it replaces the default) to adapt it to your reference, e.g. `--pints_skip_contigs '^(GL|KI|JH)|^MT$'`.",
+                    "default": "^chr(Y|M|EBV)$|^chrUn_|_(random|alt|fix|decoy)$|^(GL|KI)[0-9]+[.][0-9]+$"
+                },
                 "grohmm_min_uts": {
                     "type": "integer",
                     "description": "Minimum number of UTs to use for groHMM.",

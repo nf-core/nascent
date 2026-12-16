@@ -12,6 +12,16 @@ include { BEDTOOLS_SORT                                   } from '../../../modul
 include { BEDTOOLS_INTERSECT as BEDTOOLS_INTERSECT_FILTER } from '../../../modules/nf-core/bedtools/intersect/main'
 include { BEDTOOLS_INTERSECT                              } from '../../../modules/nf-core/bedtools/intersect/main'
 
+//
+// Contigs to scatter PINTS over, read from a chromosome sizes file (<contig>\t<length>).
+// Contigs whose name contains a match for the `skip_pattern` regular expression are left out.
+// A null or empty pattern keeps every contig.
+//
+def pintsContigs(chrom_sizes, skip_pattern) {
+    def contigs = chrom_sizes.readLines().findAll { line -> line.trim() }.collect { line -> line.tokenize('\t')[0] }
+    return skip_pattern ? contigs.findAll { contig -> !(contig =~ skip_pattern).find() } : contigs
+}
+
 workflow TRANSCRIPT_INDENTIFICATION {
     take:
     group_bam_bai
@@ -46,12 +56,9 @@ workflow TRANSCRIPT_INDENTIFICATION {
     }
 
     // Scatter the chromosomes
-    // TODO Might turn this into a param
-    skip_chr = ["chrY", "_random", "chrUn_", "chrEBV", "chrM"]
-    ch_chr = fasta
-        .splitFasta(record: [id: true])
-        .map { record -> record.id }
-        .filter { !(it in skip_chr) }
+    // Contig names come from the chromosome sizes file instead of the FASTA,
+    // so a large (and possibly remote) genome doesn't have to be parsed again.
+    ch_chr = chrom_sizes.flatMap { sizes -> pintsContigs(sizes, params.pints_skip_contigs) }
 
     // NOTE https://github.com/hyulab/PINTS/issues/15
     // We want to run PINTS once per biological/technical sample.

@@ -343,6 +343,8 @@ The pipeline will pool the reads if they are in the same group. See [#153](https
 
 For more information about how PINTS works, see the paper [A comparison of experimental assays and analytical methods for genome-wide identification of active enhancers](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9288987/).
 
+PINTS is run once per contig of the reference genome and the results are concatenated afterwards. PINTS fails on contigs without any signal, which is typical for unplaced, unlocalized, alternate and decoy contigs, so contigs matching the regular expression in `--pints_skip_contigs` are skipped. The default skips `chrY`, `chrM`, `chrEBV`, `chrUn_*`, `*_random`, `*_alt`, `*_fix`, `*_decoy` and GenBank-style scaffold names such as `GL000226.1` or `KI270442.1`. If your reference names its scaffolds differently, set your own expression (it replaces the default), for example `--pints_skip_contigs '^(GL|KI|JH)|^MT$'`.
+
 ### GroHMM
 
 <details markdown="1">
