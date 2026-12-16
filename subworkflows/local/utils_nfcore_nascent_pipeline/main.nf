@@ -8,14 +8,18 @@
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 
-include { UTILS_NFSCHEMA_PLUGIN     } from '../../nf-core/utils_nfschema_plugin'
-include { paramsSummaryMap          } from 'plugin/nf-schema'
-include { samplesheetToList         } from 'plugin/nf-schema'
-include { paramsHelp                } from 'plugin/nf-schema'
-include { completionEmail           } from '../../nf-core/utils_nfcore_pipeline'
-include { completionSummary         } from '../../nf-core/utils_nfcore_pipeline'
-include { UTILS_NFCORE_PIPELINE     } from '../../nf-core/utils_nfcore_pipeline'
-include { UTILS_NEXTFLOW_PIPELINE   } from '../../nf-core/utils_nextflow_pipeline'
+include { paramsHelp           } from 'plugin/nf-schema'
+include { paramsSummaryLog     } from 'plugin/nf-schema'
+include { paramsSummaryMap     } from 'plugin/nf-schema'
+include { samplesheetToList    } from 'plugin/nf-schema'
+include { validateParameters   } from 'plugin/nf-schema'
+include { checkCondaChannels   } from 'plugin/nf-core-utils'
+include { checkConfigProvided  } from 'plugin/nf-core-utils'
+include { checkProfileProvided } from 'plugin/nf-core-utils'
+include { completionEmail      } from 'plugin/nf-core-utils'
+include { completionSummary    } from 'plugin/nf-core-utils'
+include { dumpParametersToJSON } from 'plugin/nf-core-utils'
+include { getWorkflowVersion   } from 'plugin/nf-core-utils'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -43,12 +47,16 @@ workflow PIPELINE_INITIALISATION {
     //
     // Print version and exit if required and dump pipeline parameters to JSON file
     //
-    UTILS_NEXTFLOW_PIPELINE (
-        version,
-        true,
-        outdir,
-        workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1
-    )
+    if (version) {
+        log.info("${workflow.manifest.name} ${getWorkflowVersion()}")
+        System.exit(0)
+    }
+    if (outdir) {
+        dumpParametersToJSON(outdir.toString(), params)
+    }
+    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba'])) {
+        checkCondaChannels()
+    }
 
     //
     // Validate parameters and generate parameter summary to stdout
@@ -79,25 +87,29 @@ workflow PIPELINE_INITIALISATION {
 
     command = "nextflow run ${workflow.manifest.name} -profile <docker/singularity/.../institute> --input samplesheet.csv --outdir <OUTDIR>"
 
-    UTILS_NFSCHEMA_PLUGIN (
-        workflow,
-        validate_params,
-        null,
-        help,
-        help_full,
-        show_hidden,
-        before_text,
-        after_text,
-        command,
-        null
-    )
+    if (help || help_full) {
+        log.info(
+            paramsHelp(
+                [beforeText: before_text, afterText: after_text, command: command, showHidden: show_hidden, fullHelp: help_full],
+                (help instanceof String && help != 'true') ? help : ''
+            )
+        )
+        System.exit(0)
+    }
+
+    log.info(before_text)
+    log.info(paramsSummaryLog(workflow))
+    log.info(after_text)
+    if (validate_params) {
+        validateParameters()
+    }
 
     //
     // Check config provided to the pipeline
     //
-    UTILS_NFCORE_PIPELINE (
-        nextflow_cli_args
-    )
+    checkConfigProvided()
+    // nf-core-utils 0.7.0 rejects the string that `--monochrome_logs` gives with the strict syntax parser
+    checkProfileProvided(nextflow_cli_args, monochrome_logs.toString().toBoolean())
 
     //
     // Custom validation for pipeline parameters
@@ -157,20 +169,25 @@ workflow PIPELINE_COMPLETION {
     // Completion email and summary
     //
     workflow.onComplete {
+        // nf-core-utils 0.7.0 declares these arguments as boolean. With the strict syntax parser
+        // (the default from Nextflow 26.04) `--monochrome_logs` and `--plaintext_email` arrive from
+        // the command line as strings, which the plugin functions reject
+        def plaintext_email_bool = plaintext_email.toString().toBoolean()
+        def monochrome_logs_bool = monochrome_logs.toString().toBoolean()
         if (email || email_on_fail) {
             completionEmail(
                 summary_params,
                 email,
                 email_on_fail,
-                plaintext_email,
+                plaintext_email_bool,
                 outdir,
-                monochrome_logs,
-                multiqc_reports.isBound() ? multiqc_reports.getVal() : [],
+                monochrome_logs_bool,
+                // nf-core-utils 0.7.0 only attaches the report from a flat list
+                multiqc_reports.isBound() ? multiqc_reports.getVal().flatten() : [],
             )
         }
 
-        completionSummary(monochrome_logs)
-
+        completionSummary(monochrome_logs_bool)
     }
 
     workflow.onError {
