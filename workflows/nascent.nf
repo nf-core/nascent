@@ -112,7 +112,6 @@ workflow NASCENT {
     FASTQC(
         ch_cat_fastq
     )
-    ch_multiqc_files = ch_multiqc_files.mix(FASTQC.out.zip.collect { it[1] })
     ch_fastqc_versions = FASTQC.out.versions_fastqc.map { process, tool, version ->
         "${process.tokenize(':')[-1]}:\n  ${tool}: ${version}"
     }.unique()
@@ -135,9 +134,6 @@ workflow NASCENT {
     ch_samtools_stats = Channel.empty()
     ch_samtools_flagstat = Channel.empty()
     ch_samtools_idxstats = Channel.empty()
-    ch_star_multiqc = Channel.empty()
-    ch_aligner_pca_multiqc = Channel.empty()
-    ch_aligner_clustering_multiqc = Channel.empty()
     ch_bowtie2_multiqc = Channel.empty()
     if (!params.skip_alignment && params.aligner == 'bwa') {
         FASTQ_ALIGN_BWA(
@@ -272,7 +268,6 @@ workflow NASCENT {
         )
         ch_genome_bam = FASTQ_ALIGN_STAR.out.bam
         ch_genome_bai = FASTQ_ALIGN_STAR.out.bai
-        ch_transcriptome_bam = FASTQ_ALIGN_STAR.out.bam_transcript
         ch_star_log = FASTQ_ALIGN_STAR.out.log_final
         ch_multiqc_files = ch_multiqc_files.mix(FASTQ_ALIGN_STAR.out.stats.collect { it[1] })
         ch_multiqc_files = ch_multiqc_files.mix(FASTQ_ALIGN_STAR.out.flagstat.collect { it[1] })
