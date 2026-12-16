@@ -397,6 +397,13 @@
                     "fa_icon": "fas fa-remove-format",
                     "hidden": true
                 },
+                "force_completion_email": {
+                    "type": "boolean",
+                    "description": "Send the completion email for runs launched from Seqera Platform, where it is skipped by default.",
+                    "fa_icon": "fas fa-envelope",
+                    "help_text": "The summary email is not sent for runs launched from Seqera Platform, which has its own notifications. Set this to `true` in a params file or config to send it anyway (requires `--email` or `--email_on_fail`).",
+                    "hidden": true
+                },
                 "max_multiqc_email_size": {
                     "type": "string",
                     "description": "File size limit when attaching MultiQC reports to summary emails.",
