@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#143](https://github.com/nf-core/nascent/issues/143), [#159](https://github.com/nf-core/nascent/issues/159) - Concatenate the FastQ files of samples that were sequenced across multiple runs before trimming and alignment. Previously all but one run were silently dropped by fastp, single-end runs were aligned as a read pair with `--skip_trimming`, and runs sharing a file name failed with an input file name collision.
 - [#215](https://github.com/nf-core/nascent/issues/215) - PINTS no longer runs on (and fails for) unplaced, unlocalized, alternate and decoy contigs. The list of skipped contigs was compared as exact names, so `_random` and `chrUn_` never matched anything, and GenBank-style names such as `GL000226.1` and `KI270442.1` were not covered at all.
 - [#215](https://github.com/nf-core/nascent/issues/215) - Read the contigs to run PINTS on from the chromosome sizes file instead of parsing the genome FASTA a second time
+- [#95](https://github.com/nf-core/nascent/issues/95) - Warn when a transcript identification BED file is empty and therefore left out of the quantification
 
 TODO Remove bedtools bedgraph
 TODO Add proseq flip strand

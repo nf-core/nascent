@@ -22,6 +22,18 @@ def pintsContigs(chrom_sizes, skip_pattern) {
     return skip_pattern ? contigs.findAll { contig -> !(contig =~ skip_pattern).find() } : contigs
 }
 
+//
+// Is there at least one transcript in the BED file?
+// Warns about empty BED files, since they are left out of the downstream quantification.
+//
+def hasTranscripts(meta, bed) {
+    if (bed.size() > 0) {
+        return true
+    }
+    log.warn("No transcripts were identified for '${meta.id}' in '${bed.name}'. It will not be used to quantify predicted transcripts.")
+    return false
+}
+
 workflow TRANSCRIPT_INDENTIFICATION {
     take:
     group_bam_bai
@@ -113,7 +125,7 @@ workflow TRANSCRIPT_INDENTIFICATION {
     }
 
     ch_identification_bed
-        .filter { _meta, bed -> bed.size() > 0 }
+        .filter { meta, bed -> hasTranscripts(meta, bed) }
         .set { ch_identification_bed_clean }
 
     emit:

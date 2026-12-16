@@ -80,4 +80,54 @@ nextflow_function {
             )
         }
     }
+
+    // https://github.com/nf-core/nascent/issues/95
+    test("hasTranscripts - warns about an empty BED file") {
+
+        function "hasTranscripts"
+
+        when {
+            function {
+                """
+                def bed = file("\${workDir}/cd4_merged.bed")
+                bed.text = ""
+                input[0] = [id: 'cd4']
+                input[1] = bed
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == false },
+                // nf-test runs Nextflow with -quiet, so the warning only shows up in the Nextflow log
+                { assert path("${metaDir}/nextflow.log").readLines().any { it.contains(" WARN ") && it.contains("No transcripts were identified for 'cd4' in 'cd4_merged.bed'") } },
+            )
+        }
+    }
+
+    test("hasTranscripts - keeps a BED file with transcripts quietly") {
+
+        function "hasTranscripts"
+
+        when {
+            function {
+                """
+                def bed = file("\${workDir}/cd4_merged.bed")
+                bed.text = "chr21\\t100\\t200\\n"
+                input[0] = [id: 'cd4']
+                input[1] = bed
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == true },
+                { assert !path("${metaDir}/nextflow.log").text.contains("No transcripts were identified") },
+            )
+        }
+    }
 }
