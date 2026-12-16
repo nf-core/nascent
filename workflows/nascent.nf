@@ -26,8 +26,8 @@ include { SUBREAD_FEATURECOUNTS as SUBREAD_FEATURECOUNTS_PREDICTED } from '../mo
 include { FASTQC                                                   } from '../modules/nf-core/fastqc/main'
 include { MULTIQC                                                  } from '../modules/nf-core/multiqc/main'
 include { paramsSummaryMap                                         } from 'plugin/nf-schema'
-include { paramsSummaryMultiqc                                     } from '../subworkflows/nf-core/utils_nfcore_pipeline'
-include { softwareVersionsToYAML                                   } from '../subworkflows/nf-core/utils_nfcore_pipeline'
+include { collectVersions                                          } from 'plugin/nf-core-utils'
+include { paramsSummaryMultiqc                                     } from 'plugin/nf-core-utils'
 include { methodsDescriptionText                                   } from '../subworkflows/local/utils_nfcore_nascent_pipeline'
 
 //
@@ -112,9 +112,6 @@ workflow NASCENT {
     FASTQC(
         ch_cat_fastq
     )
-    ch_fastqc_versions = FASTQC.out.versions_fastqc.map { process, tool, version ->
-        "${process.tokenize(':')[-1]}:\n  ${tool}: ${version}"
-    }.unique()
 
     ch_reads = Channel.empty()
     if (!params.skip_trimming) {
@@ -370,8 +367,15 @@ workflow NASCENT {
     //
     // Collate and save software versions
     //
-    softwareVersionsToYAML(ch_versions)
-        .mix(ch_fastqc_versions)
+    // collectVersions() merges the versions.yml files and the [process, tool, version] tuples
+    // of the `versions` topic by process, and appends the workflow and Nextflow versions
+    channel.topic('versions')
+        .mix(ch_versions)
+        // Read versions.yml through Nextflow's Path API so remote work directories remain supported
+        .map { entry -> entry instanceof Path ? entry.text : entry }
+        .unique()
+        .toList()
+        .map { versions -> collectVersions(versions, workflow.nextflow.version) }
         .collectFile(
             storeDir: "${params.outdir}/pipeline_info",
             name: 'nf_core_' + 'nascent_software_' + 'mqc_' + 'versions.yml',

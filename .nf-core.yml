@@ -4,6 +4,7 @@ lint:
     - .github/actions/get-shards/action.yml
     - .github/actions/nf-test/action.yml
     - tests/default.nf.test
+    - assets/sendmail_template.txt
   files_unchanged:
     - .github/workflows/linting.yml
     - LICENSE
