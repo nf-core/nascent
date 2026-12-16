@@ -5,6 +5,16 @@
     ],
     "@graph": [
         {
+            "@id": "ro-crate-metadata.json",
+            "@type": "CreativeWork",
+            "about": {
+                "@id": "./"
+            },
+            "conformsTo": {
+                "@id": "https://w3id.org/ro/crate/1.3"
+            }
+        },
+        {
             "@id": "./",
             "@type": "Dataset",
             "conformsTo": [
@@ -16,7 +26,7 @@
                 }
             ],
             "creativeWorkStatus": "Stable",
-            "datePublished": "2026-11-11T13:42:00+00:00",
+            "datePublished": "2026-12-16T22:59:14+00:00",
             "description": "<h1>\n  <picture>\n    <source media=\"(prefers-color-scheme: dark)\" srcset=\"docs/images/nf-core-nascent_logo_dark.png\">\n    <img alt=\"nf-core/nascent\" src=\"docs/images/nf-core-nascent_logo_light.png\">\n  </picture>\n</h1>\n\n[![Open in GitHub Codespaces](https://img.shields.io/badge/Open_In_GitHub_Codespaces-black?labelColor=grey&logo=github)](https://github.com/codespaces/new/nf-core/nascent)\n[![GitHub Actions CI Status](https://github.com/nf-core/nascent/actions/workflows/nf-test.yml/badge.svg)](https://github.com/nf-core/nascent/actions/workflows/nf-test.yml)\n[![GitHub Actions Linting Status](https://github.com/nf-core/nascent/actions/workflows/linting.yml/badge.svg)](https://github.com/nf-core/nascent/actions/workflows/linting.yml)[![AWS CI](https://img.shields.io/badge/CI%20tests-full%20size-FF9900?labelColor=000000&logo=Amazon%20AWS)](https://nf-co.re/nascent/results)[![Cite with Zenodo](http://img.shields.io/badge/DOI-10.5281/zenodo.7245273-1073c8?labelColor=000000)](https://doi.org/10.5281/zenodo.7245273)\n[![nf-test](https://img.shields.io/badge/unit_tests-nf--test-337ab7.svg)](https://www.nf-test.com)\n\n[![Nextflow](https://img.shields.io/badge/version-%E2%89%A525.10.4-green?style=flat&logo=nextflow&logoColor=white&color=%230DC09D&link=https%3A%2F%2Fnextflow.io)](https://www.nextflow.io/)\n[![nf-core template version](https://img.shields.io/badge/nf--core_template-4.2.2-green?style=flat&logo=nfcore&logoColor=white&color=%2324B064&link=https%3A%2F%2Fnf-co.re)](https://github.com/nf-core/tools/releases/tag/4.2.2)\n[![run with conda](http://img.shields.io/badge/run%20with-conda-3EB049?labelColor=000000&logo=anaconda)](https://docs.conda.io/en/latest/)\n[![run with docker](https://img.shields.io/badge/run%20with-docker-0db7ed?labelColor=000000&logo=docker)](https://www.docker.com/)\n[![run with singularity](https://img.shields.io/badge/run%20with-singularity-1d355c.svg?labelColor=000000)](https://sylabs.io/docs/)\n[![Launch on Seqera Platform](https://img.shields.io/badge/Launch%20%F0%9F%9A%80-Seqera%20Platform-%234256e7)](https://cloud.seqera.io/launch?pipeline=https://github.com/nf-core/nascent)\n\n[![Get help on Slack](http://img.shields.io/badge/slack-nf--core%20%23nascent-4A154B?labelColor=000000&logo=slack)](https://nfcore.slack.com/channels/nascent)[![Follow on Bluesky](https://img.shields.io/badge/bluesky-%40nf__core-1185fe?labelColor=000000&logo=bluesky)](https://bsky.app/profile/nf-co.re)[![Follow on Mastodon](https://img.shields.io/badge/mastodon-nf__core-6364ff?labelColor=FFFFFF&logo=mastodon)](https://mstdn.science/@nf_core)[![Watch on YouTube](http://img.shields.io/badge/youtube-nf--core-FF0000?labelColor=000000&logo=youtube)](https://www.youtube.com/c/nf-core)\n\n## Introduction\n\n**nf-core/nascent** is a bioinformatics best-practice analysis pipeline for nascent transcript (NT) and Transcriptional Start Site (TSS) assays.\n\nThe pipeline is built using [Nextflow](https://www.nextflow.io), a workflow tool to run tasks across multiple compute infrastructures in a very portable manner. It uses Docker/Singularity containers making installation trivial and results highly reproducible. The [Nextflow DSL2](https://www.nextflow.io/docs/latest/dsl2.html) implementation of this pipeline uses one container per process which makes it much easier to maintain and update software dependencies. Where possible, these processes have been submitted to and installed from [nf-core/modules](https://github.com/nf-core/modules) in order to make them available to all nf-core pipelines, and to everyone within the Nextflow community!\n\nOn release, automated continuous integration tests run the pipeline on a full-sized dataset on the AWS cloud infrastructure. This ensures that the pipeline runs on AWS, has sensible resource allocation defaults set to run on real-world datasets, and permits the persistent storage of results to benchmark between pipeline releases and other analysis sources.The results obtained from the full-sized test can be viewed on the [nf-core website](https://nf-co.re/nascent/results).\n\n## Pipeline summary\n\n1. Read QC ([`FastQC`](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/))\n2. Adapter and quality trimming ([`fastp`](https://github.com/OpenGene/fastp))\n3. Alignment\n   1. [`bwa`](https://bio-bwa.sourceforge.net/)\n   2. [`bwamem2`](https://github.com/bwa-mem2/bwa-mem2)\n   3. [`MiniBWA`](https://github.com/lh3/minibwa)\n   4. [`DRAGMAP`](https://github.com/Illumina/DRAGMAP)\n   5. [`Bowtie 2`](https://github.com/BenLangmead/bowtie2)\n   6. [`HISAT2`](http://daehwankimlab.github.io/hisat2/)\n   7. [`STAR`](https://github.com/alexdobin/STAR)\n4. Sort and index alignments ([`SAMtools`](https://sourceforge.net/projects/samtools/files/samtools/))\n5. UMI-based deduplication ([`UMI-tools`](https://github.com/CGATOxford/UMI-tools))\n6. Quality Control\n   1. [`RSeQC`](https://rseqc.sourceforge.net/index.html) - Various RNA-seq QC metrics\n   2. [`Preseq`](http://smithlabresearch.org/software/preseq/) - Estimation of library complexity\n   3. [`BBMap`](https://sourceforge.net/projects/bbmap/) - Analyzes the sequencing coverage\n7. Coverage Graphs\n   1. Create bigWig coverage files ([`deeptools`](https://deeptools.readthedocs.io/en/develop/))\n8. Transcript identification\n   1. [`HOMER`](http://homer.ucsd.edu/)\n   2. [`GroHMM`](https://bioconductor.org/packages/release/bioc/html/groHMM.html)\n   3. [`PINTS`](https://pints.yulab.org/)\n9. Quantification of Genes and Nascent Transcripts ([`featureCounts`](https://subread.sourceforge.net/featureCounts.html))\n10. Aggregate report describing results and QC from the whole pipeline ([`MultiQC`](http://multiqc.info/))\n\n## Usage\n\n> [!NOTE]\n> If you are new to Nextflow and nf-core, please refer to [this page](https://nf-co.re/docs/usage/installation) on how to set-up Nextflow. Make sure to [test your setup](https://nf-co.re/docs/usage/introduction#how-to-run-a-pipeline) with `-profile test` before running the workflow on actual data.\n\n<!-- TODO nf-core: Describe the minimum required steps to execute the pipeline, e.g. how to prepare samplesheets.\n     Explain what rows and columns represent. For instance (please edit as appropriate):\n\nFirst, prepare a samplesheet with your input data that looks as follows:\n\n\n```csv title=\"samplesheet.csv\nsample,fastq_1,fastq_2\nCONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz\n```\n\nEach row represents a fastq file (single-end) or a pair of fastq files (paired end).\n\n-->\n\nNow, you can run the pipeline using:\n\n```bash\nnextflow run nf-core/nascent \\\n   -profile <docker/singularity/.../institute> \\\n   --input samplesheet.csv \\\n   --outdir <OUTDIR>\n```\n\n> [!WARNING]\n> Please provide pipeline parameters via the CLI or Nextflow `-params-file` option. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration _**except for parameters**_; see [docs](https://nf-co.re/docs/usage/getting_started/configuration#custom-configuration-files).\n\nFor more details and further functionality, please refer to the [usage documentation](https://nf-co.re/nascent/usage) and the [parameter documentation](https://nf-co.re/nascent/parameters).\n\n## Pipeline output\n\nTo see the results of an example test run with a full size dataset refer to the [results](https://nf-co.re/nascent/results) tab on the nf-core website pipeline page.\nFor more details about the output files and reports, please refer to the\n[output documentation](https://nf-co.re/nascent/output).\n\n## Credits\n\nnf-core/nascent was originally written by Ignacio Tripodi ([@ignaciot](https://github.com/ignaciot)) and Margaret Gruca ([@magruca](https://github.com/magruca)).\n\nThe pipeline was re-written in Nextflow DSL2 by Edmund Miller ([@edmundmiller](https://github.com/edmundmiller)) and Sruthi Suresh ([@sruthipsuresh](https://github.com/sruthipsuresh)) from [The Functional Genomics Laboratory](https://taehoonkim.org/) at [The Univeristy of Texas at Dallas](https://www.utdallas.edu/)\n\nWe thank the following people for their extensive assistance in the development of this pipeline:\n\n- [@apeltzer](https://github.com/apeltzer)\n- [@ewels](https://github.com/ewels)\n- [@drpatelh](https://github.com/drpatelh)\n- [@pditommaso](https://github.com/pditommaso)\n- [@FriederikeHanssen](https://github.com/FriederikeHanssen)\n- [Tae Hoon Kim](https://github.com/taehoonkim-phd)\n- [@easterwoods](https://github.com/easterwoods)\n\n## Contributions and Support\n\nIf you would like to contribute to this pipeline, please see the [contributing guidelines](docs/CONTRIBUTING.md).\n\nFor further information or help, don't hesitate to get in touch on the [Slack `#nascent` channel](https://nfcore.slack.com/channels/nascent) (you can join with [this invite](https://nf-co.re/join/slack)).\n\n## Citations\n\nIf you use nf-core/nascent for your analysis, please cite it using the following doi: [10.5281/zenodo.7245273](https://doi.org/10.5281/zenodo.7245273)\n\nAn extensive list of references for the tools used by the pipeline can be found in the [`CITATIONS.md`](CITATIONS.md) file.\n\nYou can cite the `nf-core` publication as follows:\n\n> **The nf-core framework for community-curated bioinformatics pipelines.**\n>\n> Philip Ewels, Alexander Peltzer, Sven Fillinger, Harshil Patel, Johannes Alneberg, Andreas Wilm, Maxime Ulysse Garcia, Paolo Di Tommaso & Sven Nahnsen.\n>\n> _Nat Biotechnol._ 2020 Feb 13. doi: [10.1038/s41587-020-0439-x](https://dx.doi.org/10.1038/s41587-020-0439-x).\n",
             "hasPart": [
                 {
@@ -24,6 +34,9 @@
                 },
                 {
                     "@id": "assets/"
+                },
+                {
+                    "@id": "bin/"
                 },
                 {
                     "@id": "conf/"
@@ -36,6 +49,9 @@
                 },
                 {
                     "@id": "modules/"
+                },
+                {
+                    "@id": "modules/local/"
                 },
                 {
                     "@id": "modules/nf-core/"
@@ -93,20 +109,10 @@
             },
             "mentions": [
                 {
-                    "@id": "#adcb9233-a38c-4a37-9bfa-56aaeae3a505"
+                    "@id": "#737e2438-397d-4635-82fb-6694eb165a15"
                 }
             ],
             "name": "nf-core/nascent"
-        },
-        {
-            "@id": "ro-crate-metadata.json",
-            "@type": "CreativeWork",
-            "about": {
-                "@id": "./"
-            },
-            "conformsTo": {
-                "@id": "https://w3id.org/ro/crate/1.3"
-            }
         },
         {
             "@id": "main.nf",
@@ -115,9 +121,12 @@
                 "SoftwareSourceCode",
                 "ComputationalWorkflow"
             ],
-            "contributor": [
+            "author": [
                 {
-                    "@id": "#70da180a-10f0-4154-95f9-f60db30d897c"
+                    "@id": "https://orcid.org/0000-0002-2398-0334"
+                },
+                {
+                    "@id": "#25fd9d3b-554f-4783-993b-25ca4e3411c3"
                 },
                 {
                     "@id": "https://orcid.org/0000-0003-3066-4273"
@@ -127,7 +136,7 @@
                 }
             ],
             "dateCreated": "",
-            "dateModified": "2026-11-11T13:42:00Z",
+            "dateModified": "2026-12-16T16:59:14Z",
             "dct:conformsTo": "https://bioschemas.org/profiles/ComputationalWorkflow/1.0-RELEASE/",
             "keywords": [
                 "nf-core",
@@ -142,6 +151,11 @@
             "license": [
                 "MIT"
             ],
+            "maintainer": [
+                {
+                    "@id": "https://orcid.org/0000-0002-2398-0334"
+                }
+            ],
             "name": [
                 "nf-core/nascent"
             ],
@@ -153,10 +167,10 @@
             },
             "url": [
                 "https://github.com/nf-core/nascent",
-                "https://nf-co.re/nascent/2.3.0/"
+                "https://nf-co.re/nascent/2.4.0/"
             ],
             "version": [
-                "2.3.0"
+                "2.4.0"
             ]
         },
         {
@@ -181,11 +195,11 @@
             "version": "1.1"
         },
         {
-            "@id": "#adcb9233-a38c-4a37-9bfa-56aaeae3a505",
+            "@id": "#737e2438-397d-4635-82fb-6694eb165a15",
             "@type": "TestSuite",
             "instance": [
                 {
-                    "@id": "#8bf47a33-ce50-4e4b-8e13-b487e7931eba"
+                    "@id": "#b0991030-3921-45a8-93c8-b36685137359"
                 }
             ],
             "mainEntity": {
@@ -203,7 +217,7 @@
             "version": "0.2"
         },
         {
-            "@id": "#8bf47a33-ce50-4e4b-8e13-b487e7931eba",
+            "@id": "#b0991030-3921-45a8-93c8-b36685137359",
             "@type": "TestInstance",
             "name": "GitHub Actions workflow for testing nf-core/nascent",
             "resource": "repos/nf-core/nascent/actions/workflows/nf-test.yml",
@@ -226,6 +240,11 @@
             "description": "Additional files"
         },
         {
+            "@id": "bin/",
+            "@type": "Dataset",
+            "description": "Scripts that must be callable from a pipeline process"
+        },
+        {
             "@id": "conf/",
             "@type": "Dataset",
             "description": "Configuration files"
@@ -244,6 +263,11 @@
             "@id": "modules/",
             "@type": "Dataset",
             "description": "Modules used by the pipeline"
+        },
+        {
+            "@id": "modules/local/",
+            "@type": "Dataset",
+            "description": "Pipeline-specific modules"
         },
         {
             "@id": "modules/nf-core/",
@@ -332,19 +356,34 @@
             "url": "https://nf-co.re/"
         },
         {
-            "@id": "#70da180a-10f0-4154-95f9-f60db30d897c",
+            "@id": "https://orcid.org/0000-0002-2398-0334",
             "@type": "Person",
-            "name": "Edmund Miller"
+            "affiliation": "The University of Texas at Dallas",
+            "email": "nf-core@edmundmiller.dev",
+            "name": "Edmund Miller",
+            "url": "https://github.com/edmundmiller"
+        },
+        {
+            "@id": "#25fd9d3b-554f-4783-993b-25ca4e3411c3",
+            "@type": "Person",
+            "affiliation": "The University of Texas at Dallas",
+            "email": "sps180004@ganymede.utdallas.edu",
+            "name": "Sruthi Suresh",
+            "url": "https://github.com/sruthipsuresh"
         },
         {
             "@id": "https://orcid.org/0000-0003-3066-4273",
             "@type": "Person",
-            "name": "Ignacio Tripodi"
+            "email": "ignaciot@gmail.com",
+            "name": "Ignacio Tripodi",
+            "url": "https://github.com/ignaciot"
         },
         {
             "@id": "https://orcid.org/0000-0001-5808-5308",
             "@type": "Person",
-            "name": "Margaret Gruca"
+            "email": "margaret.gruca@colorado.edu",
+            "name": "Margaret Gruca",
+            "url": "https://github.com/magruca"
         }
     ]
 }

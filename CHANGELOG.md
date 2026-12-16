@@ -3,7 +3,23 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## dev - [date]
+## v2.4.0 - 2026-12-16
+
+### Highlights
+
+- Requires Nextflow `>=25.10.4` (was `>=24.04.2` in 2.3.0).
+- Pipeline utilities now come from the [nf-core-utils](https://github.com/nf-core/nf-core-utils) plugin.
+- Samples sequenced across multiple runs are concatenated before trimming ([#143](https://github.com/nf-core/nascent/issues/143), [#159](https://github.com/nf-core/nascent/issues/159)).
+- PINTS skips unplaced and decoy contigs by default (`--pints_skip_contigs`, [#215](https://github.com/nf-core/nascent/issues/215)).
+- More complete software versions and MultiQC report (fastp, BBMap, HISAT2, STAR, Bowtie 2, UMI-tools, split featureCounts sections).
+
+### Parameters
+
+| Old parameter | New parameter              |
+| ------------- | -------------------------- |
+|               | `--pints_skip_contigs`     |
+|               | `--force_completion_email` |
+| `--hook_url`  |                            |
 
 ### Changed
 
