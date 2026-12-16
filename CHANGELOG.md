@@ -32,6 +32,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 TODO Remove bedtools bedgraph
 TODO Add proseq flip strand
 
+- [#223](https://github.com/nf-core/nascent/pull/223) - Restore the pipeline parameter defaults, the `hisat2`, `uniqmap` and CHM13 iGenomes entries, the `test`/`test_full` profiles and the usage documentation that were overwritten when the nf-core/tools 4.0.2 template was applied
+- Fix `--bowtie2_index` and `--dragmap` failing with `Path value cannot be null` when pointing to a `.tar.gz` archive
+- Fix groHMM failing with `Missing process or function set` on Nextflow 26
+- Fail with a clear message when `--aligner hisat2` is used without a HISAT2 index
+- Use `--publish_dir_mode` for the DRAGMAP logs
+- Output documentation and README pipeline summary now describe the files and steps of the current workflow
+
+### Removed
+
+- Unused `assets/adapters.fa` and `assets/tuningparamstotest.csv`
+
 ## v2.3.0 - 2025-05-06
 
 ### Added
