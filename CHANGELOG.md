@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - [#235](https://github.com/nf-core/nascent/pull/235) - Update pipeline template to [nf-core/tools 4.2.2](https://github.com/nf-core/tools/releases/tag/4.2.2). This bumps FastQC 0.12.1 to 0.13.0, MultiQC 1.34 to 1.35, nf-schema 2.5.1 to 2.7.3 and nft-utils 0.0.3 to 1.2.1
 
+### Removed
+
+- [#235](https://github.com/nf-core/nascent/pull/235) - Remove the unused `--hook_url` parameter and its Slack and Teams report templates, which the nf-core template no longer ships
+
 ### Fixed
 
 - [#235](https://github.com/nf-core/nascent/pull/235) - Restore the defaults for `--with_umi`, `--umitools_dedup_stats`, `--skip_trimming`, `--skip_alignment`, `--assay_type`, `--use_homer_uniqmap`, `--skip_grohmm`, `--grohmm_min_uts`, `--grohmm_max_uts`, `--grohmm_min_ltprobb`, `--grohmm_max_ltprobb`, `--filter_bed`, `--intersect_bed` and `--human_pangenomics_base` in `nextflow.config`, which the 4.0.2 template update dropped
