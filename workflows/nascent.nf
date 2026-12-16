@@ -120,6 +120,7 @@ workflow NASCENT {
     if (!params.skip_trimming) {
         FASTP(ch_cat_fastq, [], false, false, false)
         ch_reads = FASTP.out.reads
+        ch_multiqc_files = ch_multiqc_files.mix(FASTP.out.json.collect { it[1] })
         ch_versions = ch_versions.mix(FASTP.out.versions.first())
     }
     else {
@@ -237,7 +238,7 @@ workflow NASCENT {
         ch_samtools_flagstat = FASTQ_ALIGN_HISAT2.out.flagstat
         ch_samtools_idxstats = FASTQ_ALIGN_HISAT2.out.idxstats
 
-        ch_HISAT2_multiqc = FASTQ_ALIGN_HISAT2.out.summary
+        ch_multiqc_files = ch_multiqc_files.mix(FASTQ_ALIGN_HISAT2.out.summary.collect { it[1] })
         ch_versions = ch_versions.mix(FASTQ_ALIGN_HISAT2.out.versions)
     }
     else if (!params.skip_alignment && params.aligner == 'star') {
@@ -288,6 +289,7 @@ workflow NASCENT {
         ch_samtools_flagstat = BAM_DEDUP_STATS_SAMTOOLS_UMITOOLS.out.flagstat
         ch_samtools_idxstats = BAM_DEDUP_STATS_SAMTOOLS_UMITOOLS.out.idxstats
 
+        ch_multiqc_files = ch_multiqc_files.mix(BAM_DEDUP_STATS_SAMTOOLS_UMITOOLS.out.deduplog.collect { it[1] })
         ch_versions = ch_versions.mix(BAM_DEDUP_STATS_SAMTOOLS_UMITOOLS.out.versions)
     }
 
@@ -417,6 +419,8 @@ workflow NASCENT {
     ch_multiqc_files = ch_multiqc_files.mix(QUALITY_CONTROL.out.readduplication_seq_xls.collect { it[1] }.ifEmpty([]))
     ch_multiqc_files = ch_multiqc_files.mix(QUALITY_CONTROL.out.readduplication_pos_xls.collect { it[1] }.ifEmpty([]))
     ch_multiqc_files = ch_multiqc_files.mix(QUALITY_CONTROL.out.inferexperiment_txt.collect { it[1] }.ifEmpty([]))
+    // MultiQC only reads the coverage histogram of BBMap pileup, not its per-contig stats
+    ch_multiqc_files = ch_multiqc_files.mix(QUALITY_CONTROL.out.pileup_hist.collect { it[1] }.ifEmpty([]))
     ch_multiqc_files = ch_multiqc_files.mix(ch_grohmm_multiqc.collect { it[1] }.ifEmpty([]))
     ch_multiqc_files = ch_multiqc_files.mix(ch_homer_multiqc.collect { it[1] }.ifEmpty([]))
     ch_multiqc_files = ch_multiqc_files.mix(SUBREAD_FEATURECOUNTS_PREDICTED.out.summary.collect { it[1] }.ifEmpty([]))
