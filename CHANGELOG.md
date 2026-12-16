@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#215](https://github.com/nf-core/nascent/issues/215) - PINTS no longer runs on (and fails for) unplaced, unlocalized, alternate and decoy contigs. The list of skipped contigs was compared as exact names, so `_random` and `chrUn_` never matched anything, and GenBank-style names such as `GL000226.1` and `KI270442.1` were not covered at all.
 - [#215](https://github.com/nf-core/nascent/issues/215) - Read the contigs to run PINTS on from the chromosome sizes file instead of parsing the genome FASTA a second time
 - [#95](https://github.com/nf-core/nascent/issues/95) - Warn when a transcript identification BED file is empty and therefore left out of the quantification
+- [#102](https://github.com/nf-core/nascent/issues/102) - Concatenate the per-contig PINTS BED files in a stable order, so the input of `bedtools sort` is the same on every run
 
 TODO Remove bedtools bedgraph
 TODO Add proseq flip strand

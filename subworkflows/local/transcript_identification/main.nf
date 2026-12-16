@@ -97,8 +97,10 @@ workflow TRANSCRIPT_INDENTIFICATION {
     // TODO Tests don't seem to hit this because there's no bidirectional_TREs
     // Need to collect all of the beds for each chromosome/sample and concatenate them
     // Nextflow makes this super easy
+    // The per-contig tasks finish in an arbitrary order, so sort the BED files by name
+    // to concatenate them in the same order on every run.
     ch_bidirectional_tres = PINTS_CALLER.out.unidirectional_TREs.groupTuple(by: [0]).map { meta, beds ->
-        [meta, beds.flatten()]
+        [meta, beds.flatten().sort { bed -> bed.name }]
     }
 
     // HACK Not sure if this is as good as reporting all of them, but it should
