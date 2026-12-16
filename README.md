@@ -36,22 +36,23 @@ On release, automated continuous integration tests run the pipeline on a full-si
    2. [`bwamem2`](https://github.com/bwa-mem2/bwa-mem2)
    3. [`MiniBWA`](https://github.com/lh3/minibwa)
    4. [`DRAGMAP`](https://github.com/Illumina/DRAGMAP)
+   5. [`Bowtie 2`](https://github.com/BenLangmead/bowtie2)
+   6. [`HISAT2`](http://daehwankimlab.github.io/hisat2/)
+   7. [`STAR`](https://github.com/alexdobin/STAR)
 4. Sort and index alignments ([`SAMtools`](https://sourceforge.net/projects/samtools/files/samtools/))
 5. UMI-based deduplication ([`UMI-tools`](https://github.com/CGATOxford/UMI-tools))
-6. Duplicate read marking ([`picard MarkDuplicates`](https://broadinstitute.github.io/picard/))
-7. Quality Control
+6. Quality Control
    1. [`RSeQC`](https://rseqc.sourceforge.net/index.html) - Various RNA-seq QC metrics
    2. [`Preseq`](http://smithlabresearch.org/software/preseq/) - Estimation of library complexity
    3. [`BBMap`](https://sourceforge.net/projects/bbmap/) - Analyzes the sequencing coverage
-8. Coverage Graphs
-   1. Create bedGraph coverage files ([`BEDTools`](https://github.com/arq5x/bedtools2/)
-   2. Create bigWig coverage files ([`deeptools`](https://deeptools.readthedocs.io/en/develop/))
-9. Transcript identification
+7. Coverage Graphs
+   1. Create bigWig coverage files ([`deeptools`](https://deeptools.readthedocs.io/en/develop/))
+8. Transcript identification
    1. [`HOMER`](http://homer.ucsd.edu/)
    2. [`GroHMM`](https://bioconductor.org/packages/release/bioc/html/groHMM.html)
    3. [`PINTS`](https://pints.yulab.org/)
-10. Quantification of Genes and Nascent Transcripts ([`featureCounts`](https://subread.sourceforge.net/featureCounts.html))
-11. Aggregate report describing results and QC from the whole pipeline ([`MultiQC`](http://multiqc.info/))
+9. Quantification of Genes and Nascent Transcripts ([`featureCounts`](https://subread.sourceforge.net/featureCounts.html))
+10. Aggregate report describing results and QC from the whole pipeline ([`MultiQC`](http://multiqc.info/))
 
 ## Usage
 
@@ -111,7 +112,7 @@ We thank the following people for their extensive assistance in the development 
 
 ## Contributions and Support
 
-If you would like to contribute to this pipeline, please see the [contributing guidelines](.github/CONTRIBUTING.md).
+If you would like to contribute to this pipeline, please see the [contributing guidelines](docs/CONTRIBUTING.md).
 
 For further information or help, don't hesitate to get in touch on the [Slack `#nascent` channel](https://nfcore.slack.com/channels/nascent) (you can join with [this invite](https://nf-co.re/join/slack)).
 

@@ -14,6 +14,7 @@ include { QUALITY_CONTROL                                          } from '../su
 include { COVERAGE_GRAPHS                                          } from '../subworkflows/local/coverage_graphs'
 include { TRANSCRIPT_INDENTIFICATION                               } from '../subworkflows/local/transcript_identification'
 
+include { CAT_FASTQ                                                } from '../modules/nf-core/cat/fastq/main'
 include { FASTP                                                    } from '../modules/nf-core/fastp/main'
 include { UNTAR as UNTAR_HISAT2_INDEX                              } from '../modules/nf-core/untar/main'
 include { UNTAR as UNTAR_STAR_INDEX                                } from '../modules/nf-core/untar/main'
@@ -90,24 +91,40 @@ workflow NASCENT {
     ch_fasta = PREPARE_GENOME.out.fasta.map { fasta -> [[id: fasta.baseName], fasta] }
 
     //
+    // MODULE: Concatenate FastQ files from the same sample if required
+    //
+    // A sample sequenced once has one FastQ (single-end) or two (paired-end).
+    // Anything more means the sample was sequenced across multiple runs/lanes.
+    ch_samplesheet
+        .branch { meta, fastqs ->
+            single: fastqs.size() == (meta.single_end ? 1 : 2)
+            multiple: true
+        }
+        .set { ch_fastq }
+
+    CAT_FASTQ(ch_fastq.multiple)
+    ch_cat_fastq = CAT_FASTQ.out.reads.mix(ch_fastq.single)
+    ch_versions = ch_versions.mix(CAT_FASTQ.out.versions.first())
+
+    //
     // MODULE: Run FastQC
     //
     FASTQC(
-        ch_samplesheet
+        ch_cat_fastq
     )
-    ch_multiqc_files = ch_multiqc_files.mix(FASTQC.out.zip.collect { it[1] })
     ch_fastqc_versions = FASTQC.out.versions_fastqc.map { process, tool, version ->
         "${process.tokenize(':')[-1]}:\n  ${tool}: ${version}"
     }.unique()
 
     ch_reads = Channel.empty()
     if (!params.skip_trimming) {
-        FASTP(ch_samplesheet, [], false, false, false)
+        FASTP(ch_cat_fastq, [], false, false, false)
         ch_reads = FASTP.out.reads
+        ch_multiqc_files = ch_multiqc_files.mix(FASTP.out.json.collect { it[1] })
         ch_versions = ch_versions.mix(FASTP.out.versions.first())
     }
     else {
-        ch_reads = ch_samplesheet
+        ch_reads = ch_cat_fastq
     }
 
     //
@@ -118,9 +135,6 @@ workflow NASCENT {
     ch_samtools_stats = Channel.empty()
     ch_samtools_flagstat = Channel.empty()
     ch_samtools_idxstats = Channel.empty()
-    ch_star_multiqc = Channel.empty()
-    ch_aligner_pca_multiqc = Channel.empty()
-    ch_aligner_clustering_multiqc = Channel.empty()
     ch_bowtie2_multiqc = Channel.empty()
     if (!params.skip_alignment && params.aligner == 'bwa') {
         FASTQ_ALIGN_BWA(
@@ -135,7 +149,7 @@ workflow NASCENT {
         ch_samtools_flagstat = FASTQ_ALIGN_BWA.out.flagstat
         ch_samtools_idxstats = FASTQ_ALIGN_BWA.out.idxstats
 
-        ch_versions = ch_versions.mix(FASTQ_ALIGN_BWA.out.versions.first())
+        ch_versions = ch_versions.mix(FASTQ_ALIGN_BWA.out.versions)
     }
     else if (!params.skip_alignment && params.aligner == 'bwamem2') {
         ALIGN_BWAMEM2(
@@ -200,6 +214,9 @@ workflow NASCENT {
         ch_versions = ch_versions.mix(FASTQ_ALIGN_BOWTIE2.out.versions)
     }
     else if (!params.skip_alignment && params.aligner == 'hisat2') {
+        if (!ch_hisat2_index) {
+            error("--aligner hisat2 requires a pre-built index: provide --hisat2_index or a --genome that defines one. The pipeline does not build HISAT2 indices.")
+        }
         if (ch_hisat2_index.endsWith('.tar.gz')) {
             ch_hisat2_index = UNTAR_HISAT2_INDEX([[:], ch_hisat2_index]).untar
             ch_versions = ch_versions.mix(UNTAR_HISAT2_INDEX.out.versions)
@@ -221,7 +238,7 @@ workflow NASCENT {
         ch_samtools_flagstat = FASTQ_ALIGN_HISAT2.out.flagstat
         ch_samtools_idxstats = FASTQ_ALIGN_HISAT2.out.idxstats
 
-        ch_HISAT2_multiqc = FASTQ_ALIGN_HISAT2.out.summary
+        ch_multiqc_files = ch_multiqc_files.mix(FASTQ_ALIGN_HISAT2.out.summary.collect { it[1] })
         ch_versions = ch_versions.mix(FASTQ_ALIGN_HISAT2.out.versions)
     }
     else if (!params.skip_alignment && params.aligner == 'star') {
@@ -230,6 +247,7 @@ workflow NASCENT {
                 ch_fasta,
                 PREPARE_GENOME.out.gtf.map { [[:], it] }
             ).index
+            ch_versions = ch_versions.mix(STAR_GENOMEGENERATE.out.versions)
         }
         else if (ch_star_index.endsWith('.tar.gz')) {
             ch_star_index = UNTAR_STAR_INDEX([[:], ch_star_index]).untar
@@ -252,12 +270,12 @@ workflow NASCENT {
         )
         ch_genome_bam = FASTQ_ALIGN_STAR.out.bam
         ch_genome_bai = FASTQ_ALIGN_STAR.out.bai
-        ch_transcriptome_bam = FASTQ_ALIGN_STAR.out.bam_transcript
         ch_star_log = FASTQ_ALIGN_STAR.out.log_final
         ch_multiqc_files = ch_multiqc_files.mix(FASTQ_ALIGN_STAR.out.stats.collect { it[1] })
         ch_multiqc_files = ch_multiqc_files.mix(FASTQ_ALIGN_STAR.out.flagstat.collect { it[1] })
         ch_multiqc_files = ch_multiqc_files.mix(FASTQ_ALIGN_STAR.out.idxstats.collect { it[1] })
         ch_multiqc_files = ch_multiqc_files.mix(ch_star_log.collect { it[1] })
+        ch_versions = ch_versions.mix(FASTQ_ALIGN_STAR.out.versions)
     }
 
     if (params.with_umi) {
@@ -271,6 +289,7 @@ workflow NASCENT {
         ch_samtools_flagstat = BAM_DEDUP_STATS_SAMTOOLS_UMITOOLS.out.flagstat
         ch_samtools_idxstats = BAM_DEDUP_STATS_SAMTOOLS_UMITOOLS.out.idxstats
 
+        ch_multiqc_files = ch_multiqc_files.mix(BAM_DEDUP_STATS_SAMTOOLS_UMITOOLS.out.deduplog.collect { it[1] })
         ch_versions = ch_versions.mix(BAM_DEDUP_STATS_SAMTOOLS_UMITOOLS.out.versions)
     }
 
@@ -331,11 +350,14 @@ workflow NASCENT {
     ch_homer_multiqc = ch_homer_multiqc.mix(TRANSCRIPT_INDENTIFICATION.out.homer_tagdir)
     ch_versions = ch_versions.mix(TRANSCRIPT_INDENTIFICATION.out.versions)
 
+    BED2SAF(
+        TRANSCRIPT_INDENTIFICATION.out.transcript_beds
+    )
+    ch_versions = ch_versions.mix(BED2SAF.out.versions.first())
+
     SUBREAD_FEATURECOUNTS_PREDICTED(
         ch_group_bam.combine(
-            BED2SAF(
-                TRANSCRIPT_INDENTIFICATION.out.transcript_beds
-            ).saf.map { it[1] }
+            BED2SAF.out.saf.map { it[1] }
         )
     )
     ch_versions = ch_versions.mix(SUBREAD_FEATURECOUNTS_PREDICTED.out.versions.first())
@@ -397,6 +419,8 @@ workflow NASCENT {
     ch_multiqc_files = ch_multiqc_files.mix(QUALITY_CONTROL.out.readduplication_seq_xls.collect { it[1] }.ifEmpty([]))
     ch_multiqc_files = ch_multiqc_files.mix(QUALITY_CONTROL.out.readduplication_pos_xls.collect { it[1] }.ifEmpty([]))
     ch_multiqc_files = ch_multiqc_files.mix(QUALITY_CONTROL.out.inferexperiment_txt.collect { it[1] }.ifEmpty([]))
+    // MultiQC only reads the coverage histogram of BBMap pileup, not its per-contig stats
+    ch_multiqc_files = ch_multiqc_files.mix(QUALITY_CONTROL.out.pileup_hist.collect { it[1] }.ifEmpty([]))
     ch_multiqc_files = ch_multiqc_files.mix(ch_grohmm_multiqc.collect { it[1] }.ifEmpty([]))
     ch_multiqc_files = ch_multiqc_files.mix(ch_homer_multiqc.collect { it[1] }.ifEmpty([]))
     ch_multiqc_files = ch_multiqc_files.mix(SUBREAD_FEATURECOUNTS_PREDICTED.out.summary.collect { it[1] }.ifEmpty([]))

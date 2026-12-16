@@ -29,7 +29,7 @@ process FLIP_STRAND {
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        gawk: \$(echo \$(gawk --version 2>&1) | sed 's/^.*GNU Awk //; s/, .*\$//')
+        awk: \$(awk -W version 2>&1 | sed -n '1{s/,.*//;p}')
     END_VERSIONS
     """
 }

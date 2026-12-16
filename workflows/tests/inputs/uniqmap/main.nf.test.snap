@@ -65,6 +65,19 @@
                 "GTF2BED": {
                     "perl": "5.26.2"
                 },
+                "HOMER_FINDPEAKS": {
+                    "homer": 4.11
+                },
+                "HOMER_MAKETAGDIRECTORY": {
+                    "homer": 4.11,
+                    "samtools": 1.21
+                },
+                "HOMER_MAKEUCSCFILE": {
+                    "homer": 4.11
+                },
+                "HOMER_POS2BED": {
+                    "homer": 4.11
+                },
                 "PINTS_VISUALIZER": {
                     "pints": "1.1.13",
                     "python": "3.12.6"
@@ -84,7 +97,22 @@
                 "RSEQC_READDUPLICATION": {
                     "rseqc": "5.0.2"
                 },
+                "SAMTOOLS_FLAGSTAT": {
+                    "samtools": 1.21
+                },
+                "SAMTOOLS_IDXSTATS": {
+                    "samtools": 1.21
+                },
+                "SAMTOOLS_INDEX": {
+                    "samtools": 1.21
+                },
                 "SAMTOOLS_MERGE": {
+                    "samtools": 1.21
+                },
+                "SAMTOOLS_SORT": {
+                    "samtools": 1.21
+                },
+                "SAMTOOLS_STATS": {
                     "samtools": 1.21
                 },
                 "SUBREAD_FEATURECOUNTS_GENE": {
@@ -98,7 +126,7 @@
                 }
             }
         ],
-        "timestamp": "2026-12-16T20:51:31.686201145",
+        "timestamp": "2026-12-16T22:16:20.233099854",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "25.10.4"

@@ -42,6 +42,31 @@ run_modules:
   - rseqc
   - featurecounts
   - homer
+  - bowtie2
+  - hisat2
+  - star
+  - umitools
+  - bbmap
+
+# The summaries of the gene counts and of the predicted transcript counts name their samples
+# after the same BAM files. Show them as two modules so one does not overwrite the other.
+module_order:
+  - featurecounts:
+      name: "featureCounts (genes)"
+      anchor: "featurecounts_genes"
+      info: "counts the reads that overlap the genes of the reference annotation."
+      path_filters_exclude:
+        - "*-transcripts.featureCounts.txt.summary"
+  - featurecounts:
+      name: "featureCounts (predicted transcripts)"
+      anchor: "featurecounts_predicted"
+      info: "counts the reads that overlap the transcripts identified by the pipeline."
+      path_filters:
+        - "*-transcripts.featureCounts.txt.summary"
+
+# BBMap pileup histograms are named <sample>.coverage.hist.txt
+extra_fn_clean_exts:
+  - ".coverage"
 
 custom_data:
   grohmm_plot:

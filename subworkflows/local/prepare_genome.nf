@@ -161,7 +161,7 @@ workflow PREPARE_GENOME {
     else if ('dragmap' in prepare_tool_indices) {
         if (dragmap) {
             if (dragmap.endsWith('.tar.gz')) {
-                ch_dragmap = UNTAR_DRAGMAP_INDEX(dragmap).untar
+                ch_dragmap = UNTAR_DRAGMAP_INDEX([[:], dragmap]).untar
                 ch_versions = ch_versions.mix(UNTAR_DRAGMAP_INDEX.out.versions)
             }
             else {
@@ -177,7 +177,7 @@ workflow PREPARE_GENOME {
     else if ('bowtie2' in prepare_tool_indices) {
         if (bowtie2_index) {
             if (bowtie2_index.endsWith('.tar.gz')) {
-                ch_bowtie2_index = UNTAR_BOWTIE2_INDEX(bowtie2_index).untar
+                ch_bowtie2_index = UNTAR_BOWTIE2_INDEX([[:], bowtie2_index]).untar
                 ch_versions = ch_versions.mix(UNTAR_BOWTIE2_INDEX.out.versions)
             }
             else {
