@@ -3,11 +3,20 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## v2.4.0 - 2026-12-16
+## v3.0.0 - 2026-12-16
+
+### Breaking changes
+
+- Requires Nextflow `>=25.10.4` (2.3.0 required `>=24.04.2`).
+- `--hook_url` and the Slack/Microsoft Teams completion notifications are removed ([#235](https://github.com/nf-core/nascent/pull/235)).
+- The bedtools bedGraph coverage files are no longer produced; use the deepTools bigWig files ([#196](https://github.com/nf-core/nascent/pull/196)).
+- MultiQC data files changed: `multiqc_featurecounts.txt` is split into `multiqc_featurecounts_featurecounts_genes.txt` and `multiqc_featurecounts_featurecounts_predicted.txt`, and new fastp, BBMap, HISAT2, STAR and Bowtie 2 tables are written ([#236](https://github.com/nf-core/nascent/pull/236)).
+- `pipeline_info/nf_core_nascent_software_mqc_versions.yml` now lists every tool per process, and null parameters are left out of the parameters JSON ([#236](https://github.com/nf-core/nascent/pull/236), [#237](https://github.com/nf-core/nascent/pull/237)).
+- The completion email is sent through Nextflow's `mail` settings and is skipped for runs launched from Seqera Platform unless `force_completion_email` is set ([#237](https://github.com/nf-core/nascent/pull/237)).
+- Samples sequenced across multiple runs are concatenated before FastQC, so FastQC reports one file per sample instead of one per run ([#236](https://github.com/nf-core/nascent/pull/236)).
 
 ### Highlights
 
-- Requires Nextflow `>=25.10.4` (was `>=24.04.2` in 2.3.0).
 - Pipeline utilities now come from the [nf-core-utils](https://github.com/nf-core/nf-core-utils) plugin.
 - Samples sequenced across multiple runs are concatenated before trimming ([#143](https://github.com/nf-core/nascent/issues/143), [#159](https://github.com/nf-core/nascent/issues/159)).
 - PINTS skips unplaced and decoy contigs by default (`--pints_skip_contigs`, [#215](https://github.com/nf-core/nascent/issues/215)).

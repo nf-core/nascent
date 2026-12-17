@@ -125,7 +125,7 @@
                     "subread": "2.0.1"
                 },
                 "Workflow": {
-                    "nf-core/nascent": "v2.4.0"
+                    "nf-core/nascent": "v3.0.0"
                 }
             },
             [
@@ -547,7 +547,7 @@
                     "subread": "2.0.1"
                 },
                 "Workflow": {
-                    "nf-core/nascent": "v2.4.0"
+                    "nf-core/nascent": "v3.0.0"
                 }
             }
         ],
