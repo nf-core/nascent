@@ -1,13 +1,19 @@
 lint:
-  actions_ci: false
+  files_exist:
+    - .github/workflows/nf-test.yml
+    - .github/actions/get-shards/action.yml
+    - .github/actions/nf-test/action.yml
+    - tests/default.nf.test
+    - assets/sendmail_template.txt
   files_unchanged:
     - .github/workflows/linting.yml
     - LICENSE
     - assets/email_template.html
-    - .github/workflows/branch.yml
-  files_exist:
-    - .github/workflows/linting_comment.yml
-nf_core_version: 3.2.1
+    - assets/nf-core-nascent_logo_light.png
+    - docs/images/nf-core-nascent_logo_light.png
+    - .github/PULL_REQUEST_TEMPLATE.md
+  nfcore_components: false
+nf_core_version: 4.2.2
 repository_type: pipeline
 template:
   author: Edmund Miller, Ignacio Tripodi, Margaret Gruca
@@ -17,4 +23,4 @@ template:
   name: nascent
   org: nf-core
   outdir: .
-  version: 2.3.0
+  version: 3.0.0

@@ -3,6 +3,88 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v3.0.0 - 2026-12-16
+
+### Breaking changes
+
+- Requires Nextflow `>=25.10.4` (2.3.0 required `>=24.04.2`).
+- Alignments are published as CRAM files by default: `<aligner>/<sample>.sorted.cram` and `<sample>.sorted.cram.crai` replace `<sample>.sorted.bam` and `<sample>.sorted.bam.bai`. Reading them needs the genome FASTA of the run. Use the new `--bam` to publish BAM files as before ([#201](https://github.com/nf-core/nascent/pull/201)).
+- With `--with_umi`, the published alignments are the deduplicated ones (`<aligner>/<sample>.umi_dedup.sorted.cram`, or `.bam` with `--bam`). The alignments from before the deduplication are no longer published ([#89](https://github.com/nf-core/nascent/issues/89)).
+- The BAM files merged per group for PINTS (`samtools/<group>.bam`) are no longer published. The `samtools/` directory is gone ([#89](https://github.com/nf-core/nascent/issues/89), [#198](https://github.com/nf-core/nascent/issues/198)).
+- `--hook_url` and the Slack/Microsoft Teams completion notifications are removed ([#235](https://github.com/nf-core/nascent/pull/235)).
+- The bedtools bedGraph coverage files are no longer produced; use the deepTools bigWig files ([#196](https://github.com/nf-core/nascent/pull/196)).
+- MultiQC data files changed: `multiqc_featurecounts.txt` is split into `multiqc_featurecounts_featurecounts_genes.txt` and `multiqc_featurecounts_featurecounts_predicted.txt`, and new fastp, BBMap, HISAT2, STAR and Bowtie 2 tables are written ([#236](https://github.com/nf-core/nascent/pull/236)).
+- `pipeline_info/nf_core_nascent_software_mqc_versions.yml` now lists every tool per process, and null parameters are left out of the parameters JSON ([#236](https://github.com/nf-core/nascent/pull/236), [#237](https://github.com/nf-core/nascent/pull/237)).
+- The completion email is sent through Nextflow's `mail` settings and is skipped for runs launched from Seqera Platform unless `force_completion_email` is set ([#237](https://github.com/nf-core/nascent/pull/237)).
+- Samples sequenced across multiple runs are concatenated before FastQC, so FastQC reports one file per sample instead of one per run ([#236](https://github.com/nf-core/nascent/pull/236)).
+
+### Highlights
+
+- Alignments are published as CRAM files, with `--bam` to get BAM files instead ([#201](https://github.com/nf-core/nascent/pull/201)).
+- Pipeline utilities now come from the [nf-core-utils](https://github.com/nf-core/nf-core-utils) plugin.
+- Samples sequenced across multiple runs are concatenated before trimming ([#143](https://github.com/nf-core/nascent/issues/143), [#159](https://github.com/nf-core/nascent/issues/159)).
+- PINTS skips unplaced and decoy contigs by default (`--pints_skip_contigs`, [#215](https://github.com/nf-core/nascent/issues/215)).
+- More complete software versions and MultiQC report (fastp, BBMap, HISAT2, STAR, Bowtie 2, UMI-tools, split featureCounts sections).
+
+### Parameters
+
+| Old parameter | New parameter              |
+| ------------- | -------------------------- |
+|               | `--pints_skip_contigs`     |
+|               | `--force_completion_email` |
+|               | `--bam`                    |
+| `--hook_url`  |                            |
+
+### Changed
+
+- [#196](https://github.com/nf-core/nascent/pull/196) - Strand-specific coverage is only written as deepTools bigWig files. The bedtools bedGraph files disagreed with the deepTools tracks ([#123](https://github.com/nf-core/nascent/issues/123)) and are no longer produced
+- [#235](https://github.com/nf-core/nascent/pull/235) - Update pipeline template to [nf-core/tools 4.2.2](https://github.com/nf-core/tools/releases/tag/4.2.2). This bumps FastQC 0.12.1 to 0.13.0, MultiQC 1.34 to 1.35, nf-schema 2.5.1 to 2.7.3 and nft-utils 0.0.3 to 1.2.1
+- [#237](https://github.com/nf-core/nascent/pull/237) - Replace the vendored `utils_nextflow_pipeline`, `utils_nfcore_pipeline` and `utils_nfschema_plugin` subworkflows with the [nf-core-utils](https://github.com/nf-core/nf-core-utils) 0.7.0 plugin. The completion email is now sent with Nextflow's [mail settings](https://www.nextflow.io/docs/latest/notifications.html#mail-configuration) and is skipped for runs launched from Seqera Platform unless `force_completion_email` is set
+
+### Removed
+
+- [#235](https://github.com/nf-core/nascent/pull/235) - Remove the unused `--hook_url` parameter and its Slack and Teams report templates, which the nf-core template no longer ships
+- Unused `assets/adapters.fa` and `assets/tuningparamstotest.csv`
+
+### Added
+
+- [#221](https://github.com/nf-core/nascent/pull/221) - Add the MiniBWA aligner (`--aligner minibwa`, `--minibwa_index`)
+- [#196](https://github.com/nf-core/nascent/pull/196) - Add PINTS visualizer, which writes bigWig files of the RNA ends that PINTS calls peaks on to `coverage_graphs/*_pl.bw` and `coverage_graphs/*_mn.bw`
+- [#196](https://github.com/nf-core/nascent/pull/196) - Add a step that is meant to swap the strands of the coverage bigWig files for PROseq and PROcap. It does not change the tracks yet, see [#115](https://github.com/nf-core/nascent/issues/115)
+- [#215](https://github.com/nf-core/nascent/issues/215) - Add `--pints_skip_contigs` to control which contigs PINTS is not run on
+- [#237](https://github.com/nf-core/nascent/pull/237) - Add `force_completion_email` to send the completion email for runs launched from Seqera Platform
+- [#68](https://github.com/nf-core/nascent/issues/68) - Add a metro map of the pipeline to the README and set `manifest.diagram` to it. The map is drawn with [nf-metro](https://github.com/seqeralabs/nf-metro) from `docs/images/nascent_metro_map.mmd` and supersedes the draft in [#96](https://github.com/nf-core/nascent/pull/96). The pipeline summary now also lists the FastQ merging, PINTS visualizer and transcript filtering steps
+- [#201](https://github.com/nf-core/nascent/pull/201) - Publish the alignments as CRAM files, following the [nf-core recommendation on file formats](https://nf-co.re/docs/specifications/pipelines/recommendations/file_formats), and add `--bam` to publish BAM files instead. The pipeline still works on BAM files internally
+
+### Fixed
+
+- [#235](https://github.com/nf-core/nascent/pull/235) - Restore the defaults for `--with_umi`, `--umitools_dedup_stats`, `--skip_trimming`, `--skip_alignment`, `--assay_type`, `--use_homer_uniqmap`, `--skip_grohmm`, `--grohmm_min_uts`, `--grohmm_max_uts`, `--grohmm_min_ltprobb`, `--grohmm_max_ltprobb`, `--filter_bed`, `--intersect_bed` and `--human_pangenomics_base` in `nextflow.config`, which the 4.0.2 template update dropped
+- [#235](https://github.com/nf-core/nascent/pull/235) - Pass only the BAM file to PINTS visualizer. The extra index made every run that reaches the coverage graphs fail on Nextflow 26.04 and later with `Input tuple does not match tuple declaration` (Nextflow 25.10 only warns).
+- [#235](https://github.com/nf-core/nascent/pull/235) - Pass only the plus strand bigWig to `FLIP_STRAND`, which is all it ever staged. With `--assay_type PROseq` or `PROcap` the three-element tuple made runs fail on Nextflow 26.04 and later with `Input tuple does not match tuple declaration`. The module still does not swap the strands.
+- [#143](https://github.com/nf-core/nascent/issues/143), [#159](https://github.com/nf-core/nascent/issues/159) - Concatenate the FastQ files of samples that were sequenced across multiple runs before trimming and alignment. Previously all but one run were silently dropped by fastp, single-end runs were aligned as a read pair with `--skip_trimming`, and runs sharing a file name failed with an input file name collision.
+- [#215](https://github.com/nf-core/nascent/issues/215) - PINTS no longer runs on (and fails for) unplaced, unlocalized, alternate and decoy contigs. The list of skipped contigs was compared as exact names, so `_random` and `chrUn_` never matched anything, and GenBank-style names such as `GL000226.1` and `KI270442.1` were not covered at all.
+- [#215](https://github.com/nf-core/nascent/issues/215) - Read the contigs to run PINTS on from the chromosome sizes file instead of parsing the genome FASTA a second time
+- [#95](https://github.com/nf-core/nascent/issues/95) - Warn when a transcript identification BED file is empty and therefore left out of the quantification
+- [#102](https://github.com/nf-core/nascent/issues/102) - Concatenate the per-contig PINTS BED files in a stable order, so the input of `bedtools sort` is the same on every run
+- [#188](https://github.com/nf-core/nascent/issues/188) - Add author and license information to the groHMM scripts in `bin/` and remove the unused `fasta2gtf.py` and `filter_gtf_for_genes_in_genome.py`
+- [#223](https://github.com/nf-core/nascent/pull/223) - Restore the pipeline parameter defaults, the `hisat2`, `uniqmap` and CHM13 iGenomes entries, the `test`/`test_full` profiles and the usage documentation that were overwritten when the nf-core/tools 4.0.2 template was applied
+- Fix `--bowtie2_index` and `--dragmap` failing with `Path value cannot be null` when pointing to a `.tar.gz` archive
+- Fix groHMM failing with `Missing process or function set` on Nextflow 26
+- Fail with a clear message when `--aligner hisat2` is used without a HISAT2 index
+- Use `--publish_dir_mode` for the DRAGMAP logs
+- Output documentation and README pipeline summary now describe the files and steps of the current workflow
+- Report the versions of all tools in `pipeline_info/nf_core_nascent_software_mqc_versions.yml` and the MultiQC report. STAR was missing for `--aligner star`, the samtools steps for `--aligner bwa`, and all but one of the HOMER steps and `BED2SAF` for every run
+- Show fastp, HISAT2, UMI-tools and BBMap pileup results in the MultiQC report, and stop MultiQC from ignoring the Bowtie 2 and STAR logs
+- Show the featureCounts results for genes and for predicted transcripts as two MultiQC sections. They used to overwrite each other because both are named after the same BAM files
+- Publish the PINTS visualizer bigWig files, which never left the work directory
+- Publish the sorted alignments of `--aligner star` (`star/<sample>.sorted.cram`), which never left the work directory. The STAR BAM files are now named `<sample>.sorted.bam` like those of the other aligners instead of `<sample>_genome.bam`, which also renames the sample columns of the featureCounts tables for STAR runs
+- Publish the deduplicated alignments with `--with_umi`. Only their index was published, to `samtools/`, while the published BAM files were the ones from before the deduplication
+- Register the `test_grocap` and `test_copro` profiles again and restore the DOI and contributors in the pipeline manifest, all lost in the 4.0.2 template update
+- Print the banner and citation footer once instead of twice for `--help` and at the start of a run
+- Remove the "Access to undefined parameter" warnings for `save_unaligned` and `extra_star_align_args` in STAR runs. Neither was ever a pipeline parameter; use `ext.args` of `STAR_ALIGN` in a custom config to change the STAR arguments
+- Pin the same PINTS version (1.1.13) in the conda environment of PINTS visualizer as in its container
+- Usage documentation no longer claims that spaces in sample names are converted to underscores. They are rejected by the samplesheet validation
+
 ## v2.3.0 - 2025-05-06
 
 ### Added

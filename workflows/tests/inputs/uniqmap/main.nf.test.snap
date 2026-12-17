@@ -1,7 +1,7 @@
 {
     "output_files": {
         "content": [
-            78,
+            75,
             "# uniqMapDirectory = uniqmap.GRCh38_chr21.50nt",
             "# cmd = findPeaks cd4_tagdir -style groseq -o cd4-uniqmap.GRCh38_chr21.peaks.txt -uniqmap uniqmap.GRCh38_chr21.50nt",
             "# uniqMapDirectory = uniqmap.GRCh38_chr21.50nt",
@@ -20,25 +20,19 @@
             ],
             true
         ],
+        "timestamp": "2026-12-17T14:41:01.361441454",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.2"
-        },
-        "timestamp": "2024-12-21T07:55:14.410658"
+            "nf-test": "0.9.4",
+            "nextflow": "25.10.4"
+        }
     },
     "software_versions": {
         "content": [
             {
                 "BBMAP_PILEUP": {
                     "bbmap": 39.01,
-                    "samtools": "1.16.1",
-                    "pigz": 2.6
-                },
-                "BEDTOOLS_GENOMECOV_MINUS": {
-                    "bedtools": "2.31.1"
-                },
-                "BEDTOOLS_GENOMECOV_PLUS": {
-                    "bedtools": "2.31.1"
+                    "pigz": 2.6,
+                    "samtools": "1.16.1"
                 },
                 "BEDTOOLS_INTERSECT": {
                     "bedtools": "2.31.1"
@@ -66,10 +60,27 @@
                     "fastp": "0.23.4"
                 },
                 "FASTQC": {
-                    "fastqc": "0.12.1"
+                    "fastqc": "0.13.0"
                 },
                 "GTF2BED": {
                     "perl": "5.26.2"
+                },
+                "HOMER_FINDPEAKS": {
+                    "homer": 4.11
+                },
+                "HOMER_MAKETAGDIRECTORY": {
+                    "homer": 4.11,
+                    "samtools": 1.21
+                },
+                "HOMER_MAKEUCSCFILE": {
+                    "homer": 4.11
+                },
+                "HOMER_POS2BED": {
+                    "homer": 4.11
+                },
+                "PINTS_VISUALIZER": {
+                    "pints": "1.1.13",
+                    "python": "3.12.6"
                 },
                 "PRESEQ_CCURVE": {
                     "preseq": "3.1.1"
@@ -86,7 +97,25 @@
                 "RSEQC_READDUPLICATION": {
                     "rseqc": "5.0.2"
                 },
+                "SAMTOOLS_CONVERT": {
+                    "samtools": "1.25"
+                },
+                "SAMTOOLS_FLAGSTAT": {
+                    "samtools": 1.21
+                },
+                "SAMTOOLS_IDXSTATS": {
+                    "samtools": 1.21
+                },
+                "SAMTOOLS_INDEX": {
+                    "samtools": 1.21
+                },
                 "SAMTOOLS_MERGE": {
+                    "samtools": 1.21
+                },
+                "SAMTOOLS_SORT": {
+                    "samtools": 1.21
+                },
+                "SAMTOOLS_STATS": {
                     "samtools": 1.21
                 },
                 "SUBREAD_FEATURECOUNTS_GENE": {
@@ -96,14 +125,14 @@
                     "7za": 16.02
                 },
                 "Workflow": {
-                    "nf-core/nascent": "v2.3.0"
+                    "nf-core/nascent": "v3.0.0"
                 }
             }
         ],
+        "timestamp": "2026-12-17T14:41:01.292167473",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.2"
-        },
-        "timestamp": "2024-12-21T08:17:33.996307"
+            "nf-test": "0.9.4",
+            "nextflow": "25.10.4"
+        }
     }
 }

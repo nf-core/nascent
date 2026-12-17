@@ -1,5 +1,8 @@
 #!/usr/bin/env Rscript
 
+# Written by Sruthi Suresh and Edmund Miller and released under the MIT license.
+# See git repository (https://github.com/nf-core/nascent) for full license text.
+
 suppressPackageStartupMessages(library(argparse))
 suppressPackageStartupMessages(library(GenomicFeatures))
 suppressPackageStartupMessages(library(GenomicAlignments))
