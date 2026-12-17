@@ -48,6 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#196](https://github.com/nf-core/nascent/pull/196) - Add a step that is meant to swap the strands of the coverage bigWig files for PROseq and PROcap. It does not change the tracks yet, see [#115](https://github.com/nf-core/nascent/issues/115)
 - [#215](https://github.com/nf-core/nascent/issues/215) - Add `--pints_skip_contigs` to control which contigs PINTS is not run on
 - [#237](https://github.com/nf-core/nascent/pull/237) - Add `force_completion_email` to send the completion email for runs launched from Seqera Platform
+- [#68](https://github.com/nf-core/nascent/issues/68) - Add a metro map of the pipeline to the README and set `manifest.diagram` to it. The map is drawn with [nf-metro](https://github.com/seqeralabs/nf-metro) from `docs/images/nascent_metro_map.mmd` and supersedes the draft in [#96](https://github.com/nf-core/nascent/pull/96). The pipeline summary now also lists the FastQ merging, PINTS visualizer and transcript filtering steps
 
 ### Fixed
 
