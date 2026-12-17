@@ -61,6 +61,12 @@
                     "fa_icon": "fas fa-fast-forward",
                     "description": "Skip all of the alignment-based processes within the pipeline."
                 },
+                "bam": {
+                    "type": "boolean",
+                    "fa_icon": "fas fa-file-archive",
+                    "description": "Publish the alignments as BAM files instead of CRAM files.",
+                    "help_text": "By default the alignments are published as CRAM files (`<ALIGNER>/<SAMPLE>.sorted.cram` and `.cram.crai`), which are smaller than BAM files but need the reference genome FASTA of the run to be read. Set this to publish BAM files (`<ALIGNER>/<SAMPLE>.sorted.bam` and `.bam.bai`) instead, for example for downstream tools that cannot read CRAM. With `--with_umi` the deduplicated alignments are published (`<SAMPLE>.umi_dedup.sorted.*`). The pipeline itself always works on BAM files, so no other result changes."
+                },
                 "skip_trimming": {
                     "type": "boolean",
                     "description": "Skip the adapter trimming step.",
