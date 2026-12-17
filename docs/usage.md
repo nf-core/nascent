@@ -62,6 +62,31 @@ The sample column is essentially a concatenation of the group and replicate colu
 
 By default, the pipeline uses [BWA](https://bio-bwa.sourceforge.net/) (i.e. `--aligner bwa`) to map the raw FastQ reads to the reference genome. Use `--aligner minibwa` to select [MiniBWA](https://github.com/lh3/minibwa), a newer BWA-MEM successor. Research as to which aligner works best with Nascent Transcript and Transcription Start Site assays is pending.
 
+### Alignment file format
+
+The alignments are published as CRAM files (`<ALIGNER>/<SAMPLE>.sorted.cram` with a `.cram.crai` index), as [recommended by nf-core](https://nf-co.re/docs/specifications/pipelines/recommendations/file_formats). To publish BAM files (`<ALIGNER>/<SAMPLE>.sorted.bam` with a `.bam.bai` index) instead, add `--bam`:
+
+```bash
+nextflow run nf-core/nascent --input samplesheet.csv --outdir <OUTDIR> --genome GRCh38 -profile docker --bam
+```
+
+CRAM files are smaller than BAM files because they store the reads as differences to the reference genome. Keep the following in mind when working with them:
+
+- Reading a CRAM file needs the genome FASTA file that the reads were aligned to. Keep the FASTA file of the run, and pass it to tools that ask for it, for example `samtools view --reference genome.fa <SAMPLE>.sorted.cram`. If `--fasta` is a gzipped file, use `--save_reference` to keep the uncompressed FASTA file that the pipeline aligned to in `reference/`.
+- A CRAM file can be converted to a BAM file at any time with `samtools view -b --reference genome.fa -o <SAMPLE>.sorted.bam <SAMPLE>.sorted.cram`.
+- Use `--bam` if a downstream tool cannot read CRAM files.
+- The files are written in version 3.1 of the CRAM format, the default of current samtools releases. Tools that are built on an old version of htslib or htsjdk may only read CRAM 3.0. For those, use `--bam` or write CRAM 3.0 files with a [custom config](#custom-tool-arguments):
+
+  ```groovy
+  process {
+      withName: 'SAMTOOLS_CONVERT' {
+          ext.args = '--output-fmt cram,version=3.0'
+      }
+  }
+  ```
+
+The pipeline itself always works on BAM files, so `--bam` only changes which alignment files are published and no other result. With `--with_umi` the published alignments are the deduplicated ones (`<SAMPLE>.umi_dedup.sorted.cram` or `.bam`).
+
 ## Reference genome files
 
 The minimum reference genome requirements are a FASTA and GTF file, all other files required to run the pipeline can be generated from these files. However, it is more storage and compute friendly if you are able to re-use reference genome files as efficiently as possible. It is recommended to use the `--save_reference` parameter if you are using the pipeline to build new indices (e.g. those unavailable on [AWS iGenomes](https://nf-co.re/usage/reference_genomes)) so that you can save them somewhere locally. The index building step can be quite a time-consuming process and it permits their reuse for future runs of the pipeline to save disk space. You can then either provide the appropriate reference genome files on the command-line via the appropriate parameters (e.g. `--star_index '/path/to/STAR/index/'`) or via a custom config file.

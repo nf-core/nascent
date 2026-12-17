@@ -1,0 +1,197 @@
+nextflow_pipeline {
+
+    name "Alignment file format"
+    script "../../../main.nf"
+    tag "alignment_format"
+
+    def samples = ['cd4_REP1', 'cd4_REP2', 'jurkat']
+
+    // Every alignment and alignment index in the results, relative to the results directory
+    def alignment_files = { outdir ->
+        getAllFilesFromDir(outdir, relative: true, include: ['**/*.{bam,bai,csi,cram,crai}']).collect { it.toString() }.sort()
+    }
+
+    // Number of alignment records that samtools flagstat counted in the BAM file the pipeline worked on
+    def flagstat_total = { flagstat ->
+        def counts = (new File(flagstat.toString()).readLines()[0] =~ /^(\d+) \+ (\d+) in total/)[0]
+        counts[1].toLong() + counts[2].toLong()
+    }
+
+    // Genome of the test profile, which is needed to decode the CRAM files.
+    // The FASTA that Nextflow staged for the run is linked next to the index that the pipeline publishes
+    // with --save_reference, because nft-bam cannot index this FASTA itself (it ends with an empty line).
+    def genome = { outdir, workdir ->
+        def fasta = new File("${outdir}/reference/GRCh38_chr21.fa")
+        if (!fasta.exists()) {
+            def staged = null
+            new File(workdir.toString()).eachFileRecurse { if (it.name == fasta.name && it.isFile()) staged = it }
+            assert staged : "${fasta.name} was not staged in ${workdir}"
+            java.nio.file.Files.createSymbolicLink(fasta.toPath(), staged.toPath().toRealPath())
+        }
+        fasta.toString()
+    }
+
+    test("Should publish CRAM alignments by default") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+                save_reference = true
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert alignment_files(params.outdir) == samples.collectMany { ["bwa/${it}.sorted.cram", "bwa/${it}.sorted.cram.crai"] }.sort() },
+                { assert !new File("${params.outdir}/samtools").exists() },
+                { samples.each { sample ->
+                    def alignment = "${params.outdir}/bwa/${sample}.sorted.cram"
+                    def aligned = flagstat_total("${params.outdir}/bwa/samtools_stats/${sample}.sorted.bam.flagstat")
+                    assert cram(alignment).getFileType() == "CRAM"
+                    assert aligned > 0
+                    assert cram(alignment, genome(params.outdir, workDir)).getStatistics(include: ['readCount']).readCount == aligned
+                } }
+            )
+        }
+    }
+
+    test("Should publish BAM alignments with --bam") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+                bam = true
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert alignment_files(params.outdir) == samples.collectMany { ["bwa/${it}.sorted.bam", "bwa/${it}.sorted.bam.bai"] }.sort() },
+                { assert !new File("${params.outdir}/samtools").exists() },
+                { samples.each { sample ->
+                    def alignment = "${params.outdir}/bwa/${sample}.sorted.bam"
+                    def aligned = flagstat_total("${params.outdir}/bwa/samtools_stats/${sample}.sorted.bam.flagstat")
+                    assert bam(alignment).getFileType() == "BAM"
+                    assert aligned > 0
+                    assert bam(alignment).getStatistics(include: ['readCount']).readCount == aligned
+                } }
+            )
+        }
+    }
+
+    test("Should publish the deduplicated alignments as CRAM with --with_umi") {
+
+        config './umi.config'
+
+        when {
+            params {
+                outdir = "$outputDir"
+                with_umi = true
+                save_reference = true
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert alignment_files(params.outdir) == samples.collectMany { ["bwa/${it}.umi_dedup.sorted.cram", "bwa/${it}.umi_dedup.sorted.cram.crai"] }.sort() },
+                { assert !new File("${params.outdir}/samtools").exists() },
+                { samples.each { sample ->
+                    def alignment = "${params.outdir}/bwa/${sample}.umi_dedup.sorted.cram"
+                    def deduplicated = flagstat_total("${params.outdir}/bwa/samtools_stats/${sample}.umi_dedup.sorted.bam.flagstat")
+                    assert cram(alignment).getFileType() == "CRAM"
+                    assert deduplicated > 0
+                    // The published alignments are the deduplicated ones, not the ones that UMI-tools read
+                    assert deduplicated < flagstat_total("${params.outdir}/bwa/samtools_stats/${sample}.sorted.bam.flagstat")
+                    assert cram(alignment, genome(params.outdir, workDir)).getStatistics(include: ['readCount']).readCount == deduplicated
+                } }
+            )
+        }
+    }
+
+    test("Should publish the deduplicated alignments as BAM with --with_umi --bam") {
+
+        config './umi.config'
+
+        when {
+            params {
+                outdir = "$outputDir"
+                with_umi = true
+                bam = true
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert alignment_files(params.outdir) == samples.collectMany { ["bwa/${it}.umi_dedup.sorted.bam", "bwa/${it}.umi_dedup.sorted.bam.bai"] }.sort() },
+                { assert !new File("${params.outdir}/samtools").exists() },
+                { samples.each { sample ->
+                    def alignment = "${params.outdir}/bwa/${sample}.umi_dedup.sorted.bam"
+                    def deduplicated = flagstat_total("${params.outdir}/bwa/samtools_stats/${sample}.umi_dedup.sorted.bam.flagstat")
+                    assert bam(alignment).getFileType() == "BAM"
+                    assert deduplicated > 0
+                    assert bam(alignment).getStatistics(include: ['readCount']).readCount == deduplicated
+                } }
+            )
+        }
+    }
+
+    test("Should publish CRAM alignments with --aligner star") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+                aligner = "star"
+                save_reference = true
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert alignment_files(params.outdir) == samples.collectMany { ["star/${it}.sorted.cram", "star/${it}.sorted.cram.crai"] }.sort() },
+                { assert !new File("${params.outdir}/samtools").exists() },
+                { samples.each { sample ->
+                    def alignment = "${params.outdir}/star/${sample}.sorted.cram"
+                    def aligned = flagstat_total("${params.outdir}/star/samtools_stats/${sample}_genome.flagstat")
+                    assert cram(alignment).getFileType() == "CRAM"
+                    assert aligned > 0
+                    assert cram(alignment, genome(params.outdir, workDir)).getStatistics(include: ['readCount']).readCount == aligned
+                } }
+            )
+        }
+    }
+
+    // The CRAM files have to be written with the uncompressed FASTA that the reads were aligned to
+    // https://github.com/nf-core/nascent/issues/119
+    test("Should publish CRAM alignments that decode with the saved reference of a gzipped FASTA") {
+
+        config '../skip_gzip.config'
+
+        when {
+            params {
+                outdir = "$outputDir"
+                fasta = 'https://raw.githubusercontent.com/nf-core/test-datasets/rnaseq/reference/genome.fasta.gz'
+                gtf = 'https://raw.githubusercontent.com/nf-core/test-datasets/rnaseq/reference/genes.gtf.gz'
+                save_reference = true
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert alignment_files(params.outdir) == samples.collectMany { ["bwa/${it}.sorted.cram", "bwa/${it}.sorted.cram.crai"] }.sort() },
+                { samples.each { sample ->
+                    def alignment = "${params.outdir}/bwa/${sample}.sorted.cram"
+                    def aligned = flagstat_total("${params.outdir}/bwa/samtools_stats/${sample}.sorted.bam.flagstat")
+                    assert cram(alignment).getFileType() == "CRAM"
+                    assert aligned > 0
+                    assert cram(alignment, "${params.outdir}/reference/genome.fasta").getStatistics(include: ['readCount']).readCount == aligned
+                } }
+            )
+        }
+    }
+}

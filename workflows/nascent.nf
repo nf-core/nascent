@@ -21,6 +21,7 @@ include { UNTAR as UNTAR_STAR_INDEX                                } from '../mo
 include { STAR_GENOMEGENERATE                                      } from '../modules/nf-core/star/genomegenerate/main'
 include { SUBREAD_FEATURECOUNTS as SUBREAD_FEATURECOUNTS_GENE      } from '../modules/nf-core/subread/featurecounts/main'
 include { SUBREAD_FEATURECOUNTS as SUBREAD_FEATURECOUNTS_PREDICTED } from '../modules/nf-core/subread/featurecounts/main'
+include { SAMTOOLS_CONVERT                                         } from '../modules/nf-core/samtools/convert/main'
 
 
 include { FASTQC                                                   } from '../modules/nf-core/fastqc/main'
@@ -291,6 +292,17 @@ workflow NASCENT {
     }
 
     ch_genome_bam_bai = ch_genome_bam.join(ch_genome_bai, by: [0], remainder: true)
+
+    //
+    // MODULE: Convert the final alignments to CRAM for publishing
+    //
+    // Every downstream step keeps reading the BAM files, which are only published with --bam
+    if (!params.bam) {
+        SAMTOOLS_CONVERT(
+            ch_genome_bam_bai,
+            ch_fasta.combine(PREPARE_GENOME.out.fai).first()
+        )
+    }
 
     QUALITY_CONTROL(
         ch_genome_bam_bai,

@@ -1,7 +1,7 @@
 {
     "Should run with defaults": {
         "content": [
-            71,
+            74,
             {
                 "BBMAP_PILEUP": {
                     "bbmap": 39.01,
@@ -72,6 +72,9 @@
                 "RSEQC_READDUPLICATION": {
                     "rseqc": "5.0.2"
                 },
+                "SAMTOOLS_CONVERT": {
+                    "samtools": "1.25"
+                },
                 "SAMTOOLS_FLAGSTAT": {
                     "samtools": 1.21
                 },
@@ -99,12 +102,12 @@
             },
             [
                 "bowtie2",
-                "bowtie2/cd4_REP1.sorted.bam",
-                "bowtie2/cd4_REP1.sorted.bam.bai",
-                "bowtie2/cd4_REP2.sorted.bam",
-                "bowtie2/cd4_REP2.sorted.bam.bai",
-                "bowtie2/jurkat.sorted.bam",
-                "bowtie2/jurkat.sorted.bam.bai",
+                "bowtie2/cd4_REP1.sorted.cram",
+                "bowtie2/cd4_REP1.sorted.cram.crai",
+                "bowtie2/cd4_REP2.sorted.cram",
+                "bowtie2/cd4_REP2.sorted.cram.crai",
+                "bowtie2/jurkat.sorted.cram",
+                "bowtie2/jurkat.sorted.cram.crai",
                 "bowtie2/log",
                 "bowtie2/log/cd4_REP1.bowtie2.log",
                 "bowtie2/log/cd4_REP2.bowtie2.log",
@@ -261,9 +264,6 @@
                 "quantification/gene/cd4.featureCounts.txt.summary",
                 "quantification/gene/jurkat.featureCounts.txt",
                 "quantification/gene/jurkat.featureCounts.txt.summary",
-                "samtools",
-                "samtools/cd4.bam",
-                "samtools/jurkat.bam",
                 "transcript_identification",
                 "transcript_identification/filtered",
                 "transcript_identification/filtered/cd4_filtered.bed",
@@ -335,7 +335,7 @@
                 "versions.yml:md5,7c0dcd0a18b3c753def73b96cb825792"
             ]
         ],
-        "timestamp": "2026-12-16T22:18:17.450434348",
+        "timestamp": "2026-12-17T14:42:34.565947929",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "25.10.4"
