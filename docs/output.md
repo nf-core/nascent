@@ -84,8 +84,8 @@ The FastQC plots displayed in the MultiQC report shows _untrimmed_ reads. They m
 <summary>Output files</summary>
 
 - `bwa/`
-  - `<SAMPLE>.sorted.bam`: Coordinate sorted BAM file containing read alignments to the reference genome.
-  - `<SAMPLE>.sorted.bam.bai`: BAI index file for the BAM file.
+  - `<SAMPLE>.sorted.cram`: Coordinate sorted CRAM file containing read alignments to the reference genome (`<SAMPLE>.sorted.bam` with `--bam`).
+  - `<SAMPLE>.sorted.cram.crai`: CRAI index file for the CRAM file (`<SAMPLE>.sorted.bam.bai` with `--bam`).
 
 </details>
 
@@ -97,8 +97,8 @@ The FastQC plots displayed in the MultiQC report shows _untrimmed_ reads. They m
 <summary>Output files</summary>
 
 - `bwamem2/`
-  - `<SAMPLE>.sorted.bam`: Coordinate sorted BAM file containing read alignments to the reference genome.
-  - `<SAMPLE>.sorted.bam.bai`: BAI index file for the BAM file.
+  - `<SAMPLE>.sorted.cram`: Coordinate sorted CRAM file containing read alignments to the reference genome (`<SAMPLE>.sorted.bam` with `--bam`).
+  - `<SAMPLE>.sorted.cram.crai`: CRAI index file for the CRAM file (`<SAMPLE>.sorted.bam.bai` with `--bam`).
 
 </details>
 
@@ -110,8 +110,8 @@ The FastQC plots displayed in the MultiQC report shows _untrimmed_ reads. They m
 <summary>Output files</summary>
 
 - `minibwa/`
-  - `*.bam`: BAM file containing read alignments to the reference genome.
-  - `*.bai`: BAI index file for the BAM file.
+  - `<SAMPLE>.sorted.cram`: Coordinate sorted CRAM file containing read alignments to the reference genome (`<SAMPLE>.sorted.bam` with `--bam`).
+  - `<SAMPLE>.sorted.cram.crai`: CRAI index file for the CRAM file (`<SAMPLE>.sorted.bam.bai` with `--bam`).
 - `minibwa/log/`
   - `*.minibwa.log`: Log of the stderr from the aligner.
 
@@ -125,8 +125,8 @@ The FastQC plots displayed in the MultiQC report shows _untrimmed_ reads. They m
 <summary>Output files</summary>
 
 - `dragmap/`
-  - `<SAMPLE>.sorted.bam`: Coordinate sorted BAM file containing read alignments to the reference genome.
-  - `<SAMPLE>.sorted.bam.bai`: BAI index file for the BAM file.
+  - `<SAMPLE>.sorted.cram`: Coordinate sorted CRAM file containing read alignments to the reference genome (`<SAMPLE>.sorted.bam` with `--bam`).
+  - `<SAMPLE>.sorted.cram.crai`: CRAI index file for the CRAM file (`<SAMPLE>.sorted.bam.bai` with `--bam`).
 - `dragmap/log/`
   - `*.dragmap.log`: Log of the stderr from the aligner
 
@@ -140,8 +140,8 @@ The FastQC plots displayed in the MultiQC report shows _untrimmed_ reads. They m
 <summary>Output files</summary>
 
 - `bowtie2/`
-  - `<SAMPLE>.sorted.bam`: Coordinate sorted BAM file containing read alignments to the reference genome.
-  - `<SAMPLE>.sorted.bam.bai`: BAI index file for the BAM file.
+  - `<SAMPLE>.sorted.cram`: Coordinate sorted CRAM file containing read alignments to the reference genome (`<SAMPLE>.sorted.bam` with `--bam`).
+  - `<SAMPLE>.sorted.cram.crai`: CRAI index file for the CRAM file (`<SAMPLE>.sorted.bam.bai` with `--bam`).
 - `bowtie2/log/`
   - `*.bowtie2.log`: Log of the stderr from the aligner
 
@@ -157,8 +157,8 @@ The aligned reads are then coordinate-sorted with [samtools](https://www.htslib.
 <summary>Output files</summary>
 
 - `hisat2/`
-  - `<SAMPLE>.sorted.bam`: Coordinate sorted BAM file containing read alignments to the reference genome.
-  - `<SAMPLE>.sorted.bam.bai`: BAI index file for the BAM file.
+  - `<SAMPLE>.sorted.cram`: Coordinate sorted CRAM file containing read alignments to the reference genome (`<SAMPLE>.sorted.bam` with `--bam`).
+  - `<SAMPLE>.sorted.cram.crai`: CRAI index file for the CRAM file (`<SAMPLE>.sorted.bam.bai` with `--bam`).
 - `hisat2/log/`
   - `*.hisat2.summary.log`: HISAT2 alignment report containing the mapping results summary.
 
@@ -173,6 +173,9 @@ You can choose to align your data with HISAT2 by providing the `--aligner hisat2
 <details markdown="1">
 <summary>Output files</summary>
 
+- `star/`
+  - `<SAMPLE>.sorted.cram`: Coordinate sorted CRAM file containing read alignments to the reference genome (`<SAMPLE>.sorted.bam` with `--bam`).
+  - `<SAMPLE>.sorted.cram.crai`: CRAI index file for the CRAM file (`<SAMPLE>.sorted.bam.bai` with `--bam`).
 - `star/log/`
   - `*.Log.final.out`: STAR alignment report containing the mapping results summary.
   - `*.Log.out` and `*.Log.progress.out`: STAR log files containing detailed information about the run.
@@ -194,14 +197,19 @@ You can choose to align your data with HISAT2 by providing the `--aligner hisat2
 <summary>Output files</summary>
 
 - `<ALIGNER>/`
-  - `<SAMPLE>.sorted.bam`: Coordinate sorted BAM file containing read alignments.
-  - `<SAMPLE>.sorted.bam.bai`: BAI index file for the coordinate sorted BAM file.
+  - `<SAMPLE>.sorted.cram`: Coordinate sorted CRAM file containing read alignments.
+  - `<SAMPLE>.sorted.cram.crai`: CRAI index file for the coordinate sorted CRAM file.
+  - `<SAMPLE>.sorted.bam` and `<SAMPLE>.sorted.bam.bai`: The same alignments as a BAM file with its BAI index. Published instead of the CRAM files if `--bam` is specified.
 - `<ALIGNER>/samtools_stats/`
-  - SAMtools `<SAMPLE>.sorted.bam.flagstat`, `<SAMPLE>.sorted.bam.idxstats` and `<SAMPLE>.sorted.bam.stats` files generated from the alignment files.
+  - SAMtools `<SAMPLE>.sorted.bam.flagstat`, `<SAMPLE>.sorted.bam.idxstats` and `<SAMPLE>.sorted.bam.stats` files generated from the alignment files. With `--aligner star` they are named `<SAMPLE>_genome.flagstat`, `<SAMPLE>_genome.idxstats` and `<SAMPLE>_genome.stats`.
 
 </details>
 
 The original BAM files generated by the selected alignment algorithm are further processed with [SAMtools](http://samtools.sourceforge.net/) to sort them by coordinate, for indexing, as well as to generate read mapping statistics.
+
+The sorted alignments are published as [CRAM](https://www.htslib.org/workflow/cram.html) files, following the [nf-core recommendation on file formats](https://nf-co.re/docs/specifications/pipelines/recommendations/file_formats). CRAM files are smaller than BAM files because they only store the differences to the reference genome. That is also why they can only be read together with the genome FASTA file that was used for the run, for example `samtools view --reference genome.fa <SAMPLE>.sorted.cram`. Use `--bam` to publish BAM files instead, see the [usage documentation](https://nf-co.re/nascent/usage#alignment-file-format).
+
+All steps of the pipeline read the BAM files, so the results are the same with and without `--bam`. Alignments that are only an intermediate step are not published: the alignments before deduplication with `--with_umi`, and the alignments merged per group that [PINTS](#pints) is run on.
 
 ![MultiQC - SAMtools alignment scores plot](images/mqc_samtools_mapped.png)
 
@@ -212,6 +220,9 @@ The original BAM files generated by the selected alignment algorithm are further
 <details markdown="1">
 <summary>Output files</summary>
 
+- `<ALIGNER>/`
+  - `<SAMPLE>.umi_dedup.sorted.cram`: Coordinate sorted CRAM file containing the deduplicated read alignments (`<SAMPLE>.umi_dedup.sorted.bam` with `--bam`).
+  - `<SAMPLE>.umi_dedup.sorted.cram.crai`: CRAI index file for the CRAM file (`<SAMPLE>.umi_dedup.sorted.bam.bai` with `--bam`).
 - `<ALIGNER>/umitools/`
   - `*_edit_distance.tsv`: Reports the (binned) average edit distance between the UMIs at each position.
   - `*_per_umi.tsv`: UMI-level summary statistics.
@@ -225,7 +236,7 @@ The `*.tsv` files are only generated if `--umitools_dedup_stats` is specified. T
 
 </details>
 
-If `--with_umi` is specified, the reads are deduplicated based on both mapping and UMI barcode information using the UMI-tools `dedup` command. The UMIs have to be in the read names already, for example by passing the fastp UMI options through `ext.args`. The deduplicated alignments are used for all downstream steps.
+If `--with_umi` is specified, the reads are deduplicated based on both mapping and UMI barcode information using the UMI-tools `dedup` command. The UMIs have to be in the read names already, for example by passing the fastp UMI options through `ext.args`. The deduplicated alignments are used for all downstream steps, and they are published instead of the `<SAMPLE>.sorted.*` alignments from before the deduplication.
 
 ## Quality control
 
@@ -356,6 +367,8 @@ The pipeline will pool the reads if they are in the same group. See [#153](https
 [PINTS](https://pints.yulab.org/) (Peak Identifier for Nascent Transcript Starts) is a tool used to identify narrower regions for potential regulatory elements (mainly promoters and enhancers, often referred to as a peak caller). PINTS was inspired by [MACS2](https://github.com/macs3-project/MACS) with modifications specifically implemented for identifying eRNA TSSs from genome-wide TSS-assays.
 
 For more information about how PINTS works, see the paper [A comparison of experimental assays and analytical methods for genome-wide identification of active enhancers](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9288987/).
+
+PINTS is run on the alignments of all samples of a group, merged with `samtools merge`. The merged BAM file is an intermediate file and is not published (before version 3.0.0 it was written to `samtools/<GROUP>.bam`). It can be recreated by running `samtools merge` on the published alignments of the samples of the group.
 
 PINTS is run once per contig of the reference genome and the results are concatenated afterwards. PINTS fails on contigs without any signal, which is typical for unplaced, unlocalized, alternate and decoy contigs, so contigs matching the regular expression in `--pints_skip_contigs` are skipped. The default skips `chrY`, `chrM`, `chrEBV`, `chrUn_*`, `*_random`, `*_alt`, `*_fix`, `*_decoy` and GenBank-style scaffold names such as `GL000226.1` or `KI270442.1`. If your reference names its scaffolds differently, set your own expression (it replaces the default), for example `--pints_skip_contigs '^(GL|KI|JH)|^MT$'`.
 
