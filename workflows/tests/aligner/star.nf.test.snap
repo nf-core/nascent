@@ -1,17 +1,17 @@
 {
     "Should run with gzipped gtf": {
         "content": [
-            87
+            90
         ],
+        "timestamp": "2026-12-17T14:38:50.45542704",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "25.03.1"
-        },
-        "timestamp": "2025-05-20T22:05:06.864437"
+            "nf-test": "0.9.4",
+            "nextflow": "25.10.4"
+        }
     },
     "Should run with defaults": {
         "content": [
-            86,
+            89,
             {
                 "BBMAP_PILEUP": {
                     "bbmap": 39.01,
@@ -89,6 +89,9 @@
                 },
                 "RSEQC_READDUPLICATION": {
                     "rseqc": "5.0.2"
+                },
+                "SAMTOOLS_CONVERT": {
+                    "samtools": "1.25"
                 },
                 "SAMTOOLS_FLAGSTAT": {
                     "samtools": 1.21
@@ -281,10 +284,13 @@
                 "quantification/nascent/cd4-group_cd4_intersect-transcripts.featureCounts.txt.summary",
                 "quantification/nascent/jurkat-group_cd4_intersect-transcripts.featureCounts.txt",
                 "quantification/nascent/jurkat-group_cd4_intersect-transcripts.featureCounts.txt.summary",
-                "samtools",
-                "samtools/cd4.bam",
-                "samtools/jurkat.bam",
                 "star",
+                "star/cd4_REP1.sorted.cram",
+                "star/cd4_REP1.sorted.cram.crai",
+                "star/cd4_REP2.sorted.cram",
+                "star/cd4_REP2.sorted.cram.crai",
+                "star/jurkat.sorted.cram",
+                "star/jurkat.sorted.cram.crai",
                 "star/log",
                 "star/log/cd4_REP1.Log.final.out",
                 "star/log/cd4_REP1.Log.out",
@@ -390,13 +396,13 @@
                 "jurkat.SJ.out.tab:md5,8e5de2dc83e2478528528a86a2ffd456",
                 "cd4_REP1_genome.flagstat:md5,6379888a79d90e28dd969e21f7b03a33",
                 "cd4_REP1_genome.idxstats:md5,65e8e2d1ed65620f9750f2981e997a9d",
-                "cd4_REP1_genome.stats:md5,98b8edc46f4553462af6a395fa36ccb1",
+                "cd4_REP1_genome.stats:md5,2e00e12ec70933be5f4d305e1dfd3e70",
                 "cd4_REP2_genome.flagstat:md5,ab83e3fbca17cf463fc5293a82e4bb3a",
                 "cd4_REP2_genome.idxstats:md5,9cdf3dd50a9862a02592c3768071fe32",
-                "cd4_REP2_genome.stats:md5,5b0f411f23fce70ed0c509f1e5a2aa01",
+                "cd4_REP2_genome.stats:md5,1a24568225359a2ea8ac189f32e7ed73",
                 "jurkat_genome.flagstat:md5,b5f1d127de493e406882aced667210c9",
                 "jurkat_genome.idxstats:md5,5e4a68fda75c954324d659af58d12c62",
-                "jurkat_genome.stats:md5,e69e49feae0a1840403894aea26c4a33",
+                "jurkat_genome.stats:md5,765b25a684e784c0c767de72d08894a7",
                 "Genome:md5,612664e3cfde5e1b73ad541d93752b31",
                 "SA:md5,074ae54177bb7b9cb981382f043f36e5",
                 "SAindex:md5,c8cae2d81bec99f68eddc0afe570090b",
@@ -423,7 +429,7 @@
                 "jurkat_chr21_1_unidirectional_peaks.bed:md5,15a3bec7a3ffb53c1e621665b3f45873"
             ]
         ],
-        "timestamp": "2026-12-16T22:12:53.855852582",
+        "timestamp": "2026-12-17T14:38:05.103489222",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "25.10.4"
@@ -512,6 +518,9 @@
                 "RSEQC_READDUPLICATION": {
                     "rseqc": "5.0.2"
                 },
+                "SAMTOOLS_CONVERT": {
+                    "samtools": "1.25"
+                },
                 "SAMTOOLS_FLAGSTAT": {
                     "samtools": 1.21
                 },
@@ -551,7 +560,7 @@
                 }
             }
         ],
-        "timestamp": "2026-12-16T22:14:35.321737823",
+        "timestamp": "2026-12-17T14:38:50.408733616",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "25.10.4"

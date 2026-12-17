@@ -1,7 +1,7 @@
 {
     "Should run with a gzipped GFF file": {
         "content": [
-            86,
+            89,
             {
                 "BBMAP_PILEUP": {
                     "bbmap": 39.01,
@@ -87,6 +87,9 @@
                 "RSEQC_READDUPLICATION": {
                     "rseqc": "5.0.2"
                 },
+                "SAMTOOLS_CONVERT": {
+                    "samtools": "1.25"
+                },
                 "SAMTOOLS_FLAGSTAT": {
                     "samtools": 1.21
                 },
@@ -117,12 +120,12 @@
             },
             [
                 "bwa",
-                "bwa/cd4_REP1.sorted.bam",
-                "bwa/cd4_REP1.sorted.bam.bai",
-                "bwa/cd4_REP2.sorted.bam",
-                "bwa/cd4_REP2.sorted.bam.bai",
-                "bwa/jurkat.sorted.bam",
-                "bwa/jurkat.sorted.bam.bai",
+                "bwa/cd4_REP1.sorted.cram",
+                "bwa/cd4_REP1.sorted.cram.crai",
+                "bwa/cd4_REP2.sorted.cram",
+                "bwa/cd4_REP2.sorted.cram.crai",
+                "bwa/jurkat.sorted.cram",
+                "bwa/jurkat.sorted.cram.crai",
                 "bwa/samtools_stats",
                 "bwa/samtools_stats/cd4_REP1.sorted.bam.flagstat",
                 "bwa/samtools_stats/cd4_REP1.sorted.bam.idxstats",
@@ -282,9 +285,6 @@
                 "quantification/nascent/cd4-group_cd4_intersect-transcripts.featureCounts.txt.summary",
                 "quantification/nascent/jurkat-group_cd4_intersect-transcripts.featureCounts.txt",
                 "quantification/nascent/jurkat-group_cd4_intersect-transcripts.featureCounts.txt.summary",
-                "samtools",
-                "samtools/cd4.bam",
-                "samtools/jurkat.bam",
                 "transcript_identification",
                 "transcript_identification/filtered",
                 "transcript_identification/filtered/cd4_filtered.bed",
@@ -365,7 +365,7 @@
                 "jurkat_chr21_1_unidirectional_peaks.bed:md5,cb6932229eea2e09f61d48d7dd397ae1"
             ]
         ],
-        "timestamp": "2026-12-16T22:11:21.90592373",
+        "timestamp": "2026-12-17T14:37:45.798160744",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "25.10.4"

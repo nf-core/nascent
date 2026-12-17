@@ -1,19 +1,19 @@
 {
     "Should work with gzipped references": {
         "content": [
-            52
+            55
         ],
+        "timestamp": "2026-12-17T14:32:31.834469483",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.3"
-        },
-        "timestamp": "2025-05-11T15:15:07.710999"
+            "nf-test": "0.9.4",
+            "nextflow": "25.10.4"
+        }
     },
     "Should work with BWA Index": {
         "content": [
-            53
+            56
         ],
-        "timestamp": "2026-12-16T20:46:42.668712251",
+        "timestamp": "2026-12-17T14:35:34.929554756",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "25.10.4"
@@ -21,7 +21,7 @@
     },
     "Should run with defaults": {
         "content": [
-            137,
+            143,
             {
                 "BBMAP_PILEUP": {
                     "bbmap": 39.01,
@@ -107,6 +107,9 @@
                 "RSEQC_READDUPLICATION": {
                     "rseqc": "5.0.2"
                 },
+                "SAMTOOLS_CONVERT": {
+                    "samtools": "1.25"
+                },
                 "SAMTOOLS_FLAGSTAT": {
                     "samtools": 1.21
                 },
@@ -137,18 +140,18 @@
             },
             [
                 "bwa",
-                "bwa/cd4_REP1.sorted.bam",
-                "bwa/cd4_REP1.sorted.bam.bai",
-                "bwa/cd4_REP2.sorted.bam",
-                "bwa/cd4_REP2.sorted.bam.bai",
-                "bwa/cd4_REP3.sorted.bam",
-                "bwa/cd4_REP3.sorted.bam.bai",
-                "bwa/cd4_REP4.sorted.bam",
-                "bwa/cd4_REP4.sorted.bam.bai",
-                "bwa/jurkat_REP1.sorted.bam",
-                "bwa/jurkat_REP1.sorted.bam.bai",
-                "bwa/jurkat_REP2.sorted.bam",
-                "bwa/jurkat_REP2.sorted.bam.bai",
+                "bwa/cd4_REP1.sorted.cram",
+                "bwa/cd4_REP1.sorted.cram.crai",
+                "bwa/cd4_REP2.sorted.cram",
+                "bwa/cd4_REP2.sorted.cram.crai",
+                "bwa/cd4_REP3.sorted.cram",
+                "bwa/cd4_REP3.sorted.cram.crai",
+                "bwa/cd4_REP4.sorted.cram",
+                "bwa/cd4_REP4.sorted.cram.crai",
+                "bwa/jurkat_REP1.sorted.cram",
+                "bwa/jurkat_REP1.sorted.cram.crai",
+                "bwa/jurkat_REP2.sorted.cram",
+                "bwa/jurkat_REP2.sorted.cram.crai",
                 "bwa/samtools_stats",
                 "bwa/samtools_stats/cd4_REP1.sorted.bam.flagstat",
                 "bwa/samtools_stats/cd4_REP1.sorted.bam.idxstats",
@@ -377,9 +380,6 @@
                 "quantification/nascent/cd4-group_cd4_intersect-transcripts.featureCounts.txt.summary",
                 "quantification/nascent/jurkat-group_cd4_intersect-transcripts.featureCounts.txt",
                 "quantification/nascent/jurkat-group_cd4_intersect-transcripts.featureCounts.txt.summary",
-                "samtools",
-                "samtools/cd4.bam",
-                "samtools/jurkat.bam",
                 "transcript_identification",
                 "transcript_identification/filtered",
                 "transcript_identification/filtered/cd4_filtered.bed",
@@ -484,7 +484,7 @@
                 "jurkat_chr21_1_unidirectional_peaks.bed:md5,862a5e81119acc691845f3b426847401"
             ]
         ],
-        "timestamp": "2026-12-16T22:10:13.894187865",
+        "timestamp": "2026-12-17T14:35:14.102803662",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "25.10.4"
