@@ -3,7 +3,8 @@ process GROHMM_TRANSCRIPTCALLING {
     label 'process_high'
     label 'process_long'
 
-    conda "${moduleDir}/environment.yml"
+    // Explicit lock: conda-libmamba-solver builds 404 URLs for the bioinformaticsorphanage channel
+    conda "${moduleDir}/conda-lock.txt"
     container "${workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container
         ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b9/b929af5662486ba6ce2d27eb501e5c7ec71ca7dd8e333fe5d3dcf2803d87cf67/data'
         : 'community.wave.seqera.io/library/grohmm:833aa94cad4202ac'}"
