@@ -2,9 +2,9 @@ channels:
   - conda-forge
   - bioconda
 dependencies:
-  - pybedtools
-  - bedtools
-  - htslib
+  - bioconda::pybedtools=0.10.0
+  - bioconda::bedtools=2.31.1
+  - bioconda::htslib=1.21
   - python=3.12.6
   # numpy >=2.3 breaks PINTS (np.cross on 2D vectors); match the container
   - conda-forge::numpy=2.1.1
@@ -14,3 +14,10 @@ dependencies:
       # NOTE PINTS isn't adding conda builds and is a few versions behind.
       # renovate: datasource=pypi depName=pypints
       - pypints==1.1.13
+      # Pin PINTS' pip dependencies to the container's versions so conda gives identical peaks
+      - biopython==1.84
+      - matplotlib==3.9.2
+      - pandas==2.2.3
+      - pysam==0.22.1
+      - scipy==1.14.1
+      - statsmodels==0.14.3

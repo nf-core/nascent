@@ -2,16 +2,31 @@ Changes in component 'nf-core/pints/caller'
 Changes in 'pints/caller/environment.yml':
 --- modules/nf-core/pints/caller/environment.yml
 +++ modules/nf-core/pints/caller/environment.yml
-@@ -5,6 +5,9 @@
-   - pybedtools
-   - bedtools
-   - htslib
+@@ -2,11 +2,21 @@
+   - conda-forge
+   - bioconda
+ dependencies:
+-  - pybedtools
+-  - bedtools
+-  - htslib
++  - bioconda::pybedtools=0.10.0
++  - bioconda::bedtools=2.31.1
++  - bioconda::htslib=1.21
 +  - python=3.12.6
 +  # numpy >=2.3 breaks PINTS (np.cross on 2D vectors); match the container
 +  - conda-forge::numpy=2.1.1
    - pip
    - pip: # FIXME https://github.com/nf-core/modules/issues/5814
        # NOTE PINTS isn't adding conda builds and is a few versions behind.
+       # renovate: datasource=pypi depName=pypints
+       - pypints==1.1.13
++      # Pin PINTS' pip dependencies to the container's versions so conda gives identical peaks
++      - biopython==1.84
++      - matplotlib==3.9.2
++      - pandas==2.2.3
++      - pysam==0.22.1
++      - scipy==1.14.1
++      - statsmodels==0.14.3
 
 'modules/nf-core/pints/caller/meta.yml' is unchanged
 Changes in 'pints/caller/main.nf':
