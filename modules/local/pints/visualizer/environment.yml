@@ -6,9 +6,10 @@ dependencies:
   - bedtools
   - htslib
   - python=3.12.6
+  # numpy >=2.3 breaks PINTS (np.cross on 2D vectors); match the container
+  - conda-forge::numpy=2.1.1
   - pip
   - pybigwig
-  - numpy
   - pip: # FIXME https://github.com/nf-core/modules/issues/5814
       # NOTE PINTS isn't adding conda builds and is a few versions behind.
       # renovate: datasource=pypi depName=pypints
