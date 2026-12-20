@@ -4,8 +4,8 @@ process BED2SAF {
 
     conda "conda-forge::gawk=5.1.0"
     container "${workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/ubuntu:20.04'
-        : 'nf-core/ubuntu:20.04'}"
+        ? 'https://depot.galaxyproject.org/singularity/gawk:5.1.0'
+        : 'biocontainers/gawk:5.1.0'}"
 
     input:
     tuple val(meta), path(bed)
