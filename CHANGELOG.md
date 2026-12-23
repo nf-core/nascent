@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Performance
 
+- groHMM's Docker and Singularity images use a groHMM build with the Blood dgamma cache. Its training uses about 5.5x less CPU, with byte-identical tuning tables and transcript calls on all 63 GM_0h tuning fits. Conda still installs stock groHMM ([#249](https://github.com/nf-core/nascent/issues/249)).
 - groHMM parameter tuning requests 2 CPUs instead of 12, and transcript calling 4. Baum–Welch is single-threaded, and on GM_0h more CPUs did not shorten tuning; transcript calling took 19.9 min at 4 CPUs and 18.7 min at 12.
 
 ## v3.0.0 - 2026-12-16
