@@ -82,6 +82,37 @@ nextflow_function {
     }
 
     // https://github.com/nf-core/nascent/issues/95
+    test("pintsShards - leaves out every other contig that shares the prefix, skipped ones too") {
+
+        function "pintsShards"
+
+        when {
+            function {
+                """
+                def sizes = file("\${workDir}/genome.sizes")
+                sizes.text = ["chr1", "chr10", "chr2", "chr21", "chrX", "chr1_KI270706v1_random", "chr11", "chrY"]
+                    .collect { contig -> contig + "\\t1000" }.join("\\n") + "\\n"
+                input[0] = sizes
+                input[1] = params.pints_skip_contigs
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == [
+                    ["chr1", ["chr10", "chr1_KI270706v1_random", "chr11"]],
+                    ["chr10", []],
+                    ["chr2", ["chr21"]],
+                    ["chr21", []],
+                    ["chrX", []],
+                    ["chr11", []],
+                ] },
+            )
+        }
+    }
+
     test("hasTranscripts - warns about an empty BED file") {
 
         function "hasTranscripts"

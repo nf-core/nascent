@@ -1,0 +1,77 @@
+nextflow_workflow {
+
+    name "Test Workflow TRANSCRIPT_INDENTIFICATION - PINTS contig shards"
+    script "../main.nf"
+    workflow "TRANSCRIPT_INDENTIFICATION"
+    tag "subworkflows"
+    tag "transcript_identification"
+    tag "pints"
+
+    // `chr1` is a prefix of `chr10` and of the skipped scaffold `chr1_KI270706v1_random`
+    test("PINTS shards only call peaks on their own contig") {
+
+        when {
+            params {
+                // PROcap only runs PINTS, so no genome or annotation is needed
+                assay_type = "PROcap"
+                filter_bed = null
+                intersect_bed = null
+                outdir = "$outputDir"
+            }
+            workflow {
+                """
+                def contigs = ['chr1', 'chr10', 'chr1_KI270706v1_random']
+                def length = 100000
+                // [flag, position] of 36 bp single-end reads: initiation sites over a sparse background, at
+                // different positions on each contig. Odd sites are divergent, even ones plus strand only.
+                def records = contigs.withIndex().collectMany { contig, i ->
+                    (1..12).collectMany { locus ->
+                        def tss = locus * 7000 + i * 1500
+                        def plus = (0..<(20 + locus * 5)).collect { n -> [0, tss + n % 12] }
+                        def minus = (0..<(locus % 2 ? 15 + locus * 3 : 0)).collect { n -> [16, tss - 185 + n % 10] }
+                        def background = (1..40).collect { n -> [n % 2 ? 0 : 16, tss - 2000 + n * 97] }
+                        (plus + minus + background).collect { flag, pos ->
+                            [flag, contig, pos, 60, "36M", "*", 0, 0, "A" * 36, "I" * 36].join("\\t")
+                        }
+                    }
+                }
+                def header = contigs.collect { contig -> "@SQ\\tSN:" + contig + "\\tLN:" + length }
+                def lines = header + records.withIndex().collect { record, n -> "r" + n + "\\t" + record }
+                // SAM text under a .bam name: samtools merge detects the format and writes the BAM PINTS needs
+                def bam = file("\${workDir}/sample.bam")
+                bam.text = lines.join("\\n") + "\\n"
+                def sizes = file("\${workDir}/genome.sizes")
+                sizes.text = contigs.collect { contig -> contig + "\\t" + length }.join("\\n") + "\\n"
+
+                input[0] = Channel.of([[id: 'sample'], [bam], []])
+                input[1] = []
+                input[2] = []
+                input[3] = Channel.value(sizes)
+                input[4] = []
+                """
+            }
+        }
+
+        then {
+            def shards = new File("$outputDir/transcript_identification/pints").listFiles()
+                .findAll { file -> file.name.endsWith("_peaks.bed") }
+                .sort { file -> file.name }
+                .collect { file -> path(file.absolutePath) }
+            def contigs = { bed -> bed.readLines().collect { line -> line.tokenize("\t")[0] }.unique() }
+            assertAll(
+                { assert workflow.success },
+                // chr1_KI270706v1_random is in pints_skip_contigs: no shard of its own, and not in the chr1 shard
+                { assert shards.collect { bed -> bed.fileName.toString() }.findAll { name -> name.contains("unidirectional") } == [
+                    "sample_chr10_1_unidirectional_peaks.bed",
+                    "sample_chr1_1_unidirectional_peaks.bed",
+                ] },
+                { assert shards.every { bed -> contigs(bed) == [bed.fileName.toString().tokenize("_")[1]] } },
+                // Coordinates only: the adjusted p-values may differ in the last digit between CPUs
+                { assert snapshot(
+                    shards.collect { bed -> [bed.fileName.toString(), bed.readLines().collect { line -> line.tokenize("\t").take(3).join(" ") }] },
+                    workflow.out.transcript_beds,
+                ).match() },
+            )
+        }
+    }
+}
