@@ -86,7 +86,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Remove the "Access to undefined parameter" warnings for `save_unaligned` and `extra_star_align_args` in STAR runs. Neither was ever a pipeline parameter; use `ext.args` of `STAR_ALIGN` in a custom config to change the STAR arguments
 - Pin the same PINTS version (1.1.13) in the conda environment of PINTS visualizer as in its container
 - Usage documentation no longer claims that spaces in sample names are converted to underscores. They are rejected by the samplesheet validation
-- Fix HOMER calling no transcripts with `--use_homer_uniqmap`. `findPeaks` only reads `<contig>.p.uniqmap` and `<contig>.n.uniqmap` at the top of the uniqmap directory, and silently ignores anything else, while the unzipped uniqmaps (including the ones HOMER distributes) are one directory deeper. The pipeline now flattens the uniqmap, removes assembly prefixes such as `GRCh38_` from the file names, and fails if no file is named after a contig of the genome. The unzipped archive is no longer published to `unzip/`
+- [#251](https://github.com/nf-core/nascent/pull/251) - Fix HOMER calling no transcripts with `--use_homer_uniqmap`. `findPeaks` only reads `<contig>.p.uniqmap` and `<contig>.n.uniqmap` at the top of the uniqmap directory, and silently ignores anything else, while the unzipped uniqmaps (including the ones HOMER distributes) are one directory deeper. The pipeline now flattens the uniqmap, removes assembly prefixes such as `GRCh38_` from the file names, and fails if no file is named after a contig of the genome. The unzipped archive is no longer published to `unzip/`
 
 ## v2.3.0 - 2025-05-06
 
