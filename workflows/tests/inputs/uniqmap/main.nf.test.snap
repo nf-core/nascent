@@ -1,26 +1,26 @@
 {
     "output_files": {
         "content": [
-            75,
+            76,
             "# uniqMapDirectory = uniqmap.GRCh38_chr21.50nt",
             "# cmd = findPeaks cd4_tagdir -style groseq -o cd4-uniqmap.GRCh38_chr21.peaks.txt -uniqmap uniqmap.GRCh38_chr21.50nt",
             "# uniqMapDirectory = uniqmap.GRCh38_chr21.50nt",
             "# cmd = findPeaks jurkat_tagdir -style groseq -o jurkat-uniqmap.GRCh38_chr21.peaks.txt -uniqmap uniqmap.GRCh38_chr21.50nt",
-            "cd4.bed:md5,bbe77431f7c1ac833d1f939012435962",
-            "jurkat.bed:md5,98dd0b5dde7b11c0604b35c391754c9d",
-            "cd4-uniqmap.GRCh38_chr21.peaks.txt:md5,bbe77431f7c1ac833d1f939012435962",
-            "jurkat-uniqmap.GRCh38_chr21.peaks.txt:md5,98dd0b5dde7b11c0604b35c391754c9d",
+            "cd4.bed:md5,d3bd1e3799181cb3fd26d398bbc4a8be",
+            "jurkat.bed:md5,697f4eab070489d12ef118fa93650971",
+            "cd4-uniqmap.GRCh38_chr21.peaks.txt:md5,8f950c1495d184bcffcae0d089f84073",
+            "jurkat-uniqmap.GRCh38_chr21.peaks.txt:md5,36c257215a86954c0b0f56c258c719f4",
             [
                 "cd4_intersect.bed:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "jurkat_intersect.bed:md5,d41d8cd98f00b204e9800998ecf8427e"
             ],
             [
-                "cd4_filtered.bed:md5,d41d8cd98f00b204e9800998ecf8427e",
-                "jurkat_filtered.bed:md5,d41d8cd98f00b204e9800998ecf8427e"
+                "cd4_filtered.bed:md5,cced17135fbc5dc17b3d4dcf5e0d73da",
+                "jurkat_filtered.bed:md5,4f7d114587e310d734572cd203199223"
             ],
             true
         ],
-        "timestamp": "2026-12-17T14:41:01.361441454",
+        "timestamp": "2026-12-23T13:45:00.000000000",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "25.10.4"
@@ -82,6 +82,9 @@
                     "pints": "1.1.13",
                     "python": "3.12.6"
                 },
+                "PREPARE_UNIQMAP": {
+                    "awk": "GNU Awk 5.3.0"
+                },
                 "PRESEQ_CCURVE": {
                     "preseq": "3.1.1"
                 },
@@ -129,7 +132,7 @@
                 }
             }
         ],
-        "timestamp": "2026-12-17T14:41:01.292167473",
+        "timestamp": "2026-12-23T13:45:00.000000000",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "25.10.4"

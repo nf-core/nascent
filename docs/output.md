@@ -339,6 +339,8 @@ This ensures correct strand-specificity for PROseq data where the RNA strand is 
   - `*.peaks.txt`: HOMER Nascent RNA (GroSeq) transcripts
   - `*.bedGraph.gz`: UCSC bedGraph
   - `*_tagdir`: homer tagdir
+- `reference/`
+  - `<uniqmap name>/`: the HOMER uniqmap as passed to HOMER, with one `<contig>.p.uniqmap` and `<contig>.n.uniqmap` file per contig (only with `--use_homer_uniqmap` and `--save_reference`)
 
 </details>
 

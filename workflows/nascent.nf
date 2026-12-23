@@ -86,7 +86,9 @@ workflow NASCENT {
         ch_minibwa_index,
         ch_dragmap,
         ch_bowtie2_index,
-        ch_hisat2_index
+        ch_hisat2_index,
+        // Only HOMER reads the uniqmap, and it only runs for GROseq
+        params.assay_type == "GROseq" ? ch_uniqmap : []
     )
     ch_versions = ch_versions.mix(PREPARE_GENOME.out.versions)
     ch_fasta = PREPARE_GENOME.out.fasta.map { fasta -> [[id: fasta.baseName], fasta] }
@@ -352,7 +354,7 @@ workflow NASCENT {
         ch_gxf,
         PREPARE_GENOME.out.fasta,
         PREPARE_GENOME.out.chrom_sizes,
-        ch_uniqmap
+        PREPARE_GENOME.out.uniqmap
     )
     ch_grohmm_multiqc = TRANSCRIPT_INDENTIFICATION.out.grohmm_td_plot.collect()
     ch_homer_multiqc = TRANSCRIPT_INDENTIFICATION.out.homer_peaks

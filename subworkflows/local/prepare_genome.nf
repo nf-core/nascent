@@ -3,6 +3,7 @@
 //
 
 include { GTF2BED                   } from '../../modules/local/gtf2bed'
+include { PREPARE_UNIQMAP           } from '../../modules/local/prepare_uniqmap'
 
 include {
     GUNZIP as GUNZIP_FASTA ;
@@ -15,6 +16,7 @@ include {
     UNTAR as UNTAR_DRAGMAP_INDEX ;
     UNTAR as UNTAR_BOWTIE2_INDEX
 } from '../../modules/nf-core/untar/main'
+include { UNZIP                     } from '../../modules/nf-core/unzip/main'
 include { GFFREAD                   } from '../../modules/nf-core/gffread/main'
 include { BWA_INDEX                 } from '../../modules/nf-core/bwa/index/main'
 include { BWAMEM2_INDEX             } from '../../modules/nf-core/bwamem2/index/main'
@@ -36,6 +38,7 @@ workflow PREPARE_GENOME {
     dragmap
     bowtie2_index
     hisat2_index
+    uniqmap
 
     main:
 
@@ -102,6 +105,22 @@ workflow PREPARE_GENOME {
     ch_fai = CUSTOM_GETCHROMSIZES.out.fai.map { it[1] }
     ch_chrom_sizes = CUSTOM_GETCHROMSIZES.out.sizes.map { it[1] }
     ch_versions = ch_versions.mix(CUSTOM_GETCHROMSIZES.out.versions)
+
+    //
+    // Lay out the HOMER uniqmap as HOMER reads it: <dir>/<contig>.{p,n}.uniqmap
+    //
+    ch_uniqmap = Channel.value([])
+    if (uniqmap) {
+        if (uniqmap.endsWith('.zip')) {
+            ch_uniqmap_dir = UNZIP([[:], uniqmap]).unzipped_archive.map { it[1] }
+            ch_versions = ch_versions.mix(UNZIP.out.versions)
+        }
+        else {
+            ch_uniqmap_dir = Channel.value(file(uniqmap, checkIfExists: true))
+        }
+        ch_uniqmap = PREPARE_UNIQMAP(ch_uniqmap_dir, ch_chrom_sizes).uniqmap
+        ch_versions = ch_versions.mix(PREPARE_UNIQMAP.out.versions)
+    }
 
     //
     // Uncompress BWA index or generate from scratch if required
@@ -201,5 +220,6 @@ workflow PREPARE_GENOME {
     minibwa_index = ch_minibwa_index
     dragmap       = ch_dragmap
     bowtie2_index = ch_bowtie2_index
+    uniqmap       = ch_uniqmap
     versions      = ch_versions.ifEmpty(null)
 }
