@@ -340,7 +340,7 @@ This ensures correct strand-specificity for PROseq data where the RNA strand is 
   - `*.bedGraph.gz`: UCSC bedGraph
   - `*_tagdir`: homer tagdir
 - `reference/`
-  - `<uniqmap name>/`: the HOMER uniqmap as passed to HOMER, with one `<contig>.p.uniqmap` and `<contig>.n.uniqmap` file per contig (only with `--use_homer_uniqmap` and `--save_reference`)
+  - `<uniqmap name>/`: the HOMER uniqmap as passed to HOMER, with up to one `<contig>.p.uniqmap` and `<contig>.n.uniqmap` file per contig. It is named after the `--homer_uniqmap` directory, or the zip without `.zip` (only for GROseq with `--use_homer_uniqmap` and `--save_reference`)
 
 </details>
 
