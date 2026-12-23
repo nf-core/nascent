@@ -81,7 +81,6 @@ nextflow_function {
         }
     }
 
-    // https://github.com/nf-core/nascent/issues/95
     test("pintsShards - leaves out every other contig that shares the prefix, skipped ones too") {
 
         function "pintsShards"
@@ -113,6 +112,7 @@ nextflow_function {
         }
     }
 
+    // https://github.com/nf-core/nascent/issues/95
     test("hasTranscripts - warns about an empty BED file") {
 
         function "hasTranscripts"
