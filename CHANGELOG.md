@@ -3,6 +3,12 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## dev
+
+### Performance
+
+- groHMM parameter tuning requests 2 CPUs instead of 12, and transcript calling 4. Baum–Welch is single-threaded, and on GM_0h more CPUs did not shorten tuning; transcript calling took 19.9 min at 4 CPUs and 18.7 min at 12.
+
 ## v3.0.0 - 2026-12-16
 
 ### Breaking changes
