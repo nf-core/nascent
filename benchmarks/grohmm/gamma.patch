@@ -1,0 +1,30 @@
+diff --git a/native/hmmEM.c b/native/hmmEM.c
+index 2445a69..5c9edec 100755
+--- a/native/hmmEM.c
++++ b/native/hmmEM.c
+@@ -400,2 +400,3 @@ SEXP RBaumWelchEM(SEXP nstates, SEXP emi, SEXP nEmis, SEXP emiprobDist,
+          Qdiff = Q - Qprev; // (4)
++         if(verb) Rprintf("TRACE %.17g\n", Q);
+          if(verb) Rprintf("-- Likelihood in current, previous (difference) \
+diff --git a/native/hmmHeader.h b/native/hmmHeader.h
+index 216ca28..9603404 100755
+--- a/native/hmmHeader.h
++++ b/native/hmmHeader.h
+@@ -382,2 +382,17 @@ static R_INLINE double dGAMMA       (double value, double *args, int nArgs) {
+     if(isnan(value)!=0) return 0;
++#ifdef CACHE_GAMMA
++    // Two states alternate at each count. Never round a fractional observation.
++    typedef struct { double shape, scale, result; } Entry;
++    static _Thread_local Entry cache[4096][2];
++    if (value >= 1 && value <= 4096 && value == (int)value &&
++        args[0] > 0 && args[1] > 0) {
++        Entry *pair = cache[(int)value - 1];
++        for (int i = 0; i < 2; ++i)
++            if (pair[i].shape == args[0] && pair[i].scale == args[1])
++                return pair[i].result;
++        pair[1] = pair[0];
++        pair[0] = (Entry){args[0], args[1], dgamma(value, args[0], args[1], TRUE)};
++        return pair[0].result;
++    }
++#endif
+     return dgamma(value, args[0], args[1], TRUE);
