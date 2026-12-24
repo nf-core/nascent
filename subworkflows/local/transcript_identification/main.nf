@@ -23,6 +23,18 @@ def pintsContigs(chrom_sizes, skip_pattern) {
 }
 
 //
+// The PINTS scatter as [contig, others] pairs. `pints_caller --chromosome-start-with` matches a prefix,
+// so the shard for `chr1` would also call `chr10` or `chr1_KI270706v1_random`. `others` lists every such
+// contig, skipped ones included, for `pints_caller --filters` to leave out of the shard.
+//
+def pintsShards(chrom_sizes, skip_pattern) {
+    def all_contigs = pintsContigs(chrom_sizes, null)
+    return pintsContigs(chrom_sizes, skip_pattern).collect { contig ->
+        [contig, all_contigs.findAll { other -> other != contig && other.startsWith(contig) }]
+    }
+}
+
+//
 // Is there at least one transcript in the BED file?
 // Warns about empty BED files, since they are left out of the downstream quantification.
 //
@@ -70,7 +82,7 @@ workflow TRANSCRIPT_INDENTIFICATION {
     // Scatter the chromosomes
     // Contig names come from the chromosome sizes file instead of the FASTA,
     // so a large (and possibly remote) genome doesn't have to be parsed again.
-    ch_chr = chrom_sizes.flatMap { sizes -> pintsContigs(sizes, params.pints_skip_contigs) }
+    ch_chr = chrom_sizes.flatMap { sizes -> pintsShards(sizes, params.pints_skip_contigs) }
 
     // NOTE https://github.com/hyulab/PINTS/issues/15
     // We want to run PINTS once per biological/technical sample.

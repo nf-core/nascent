@@ -46,7 +46,7 @@ Changes in 'pints/caller/main.nf':
  
      input:
 -    tuple val(meta), path(bams), path(bais)
-+    tuple val(meta), path(bam, arity: '1'), val(chr_name)
++    tuple val(meta), path(bam, arity: '1'), val(chr_name), val(chr_exclude)
      val assay_type
  
      output:
@@ -59,7 +59,7 @@ Changes in 'pints/caller/main.nf':
      tuple val(meta), path("peakcalling_*.log")                        , emit: peakcalling_log
      path  "versions.yml"                                              , emit: versions
  
-@@ -24,19 +24,21 @@
+@@ -24,19 +24,24 @@
  
      script:
      def args = task.ext.args ?: ''
@@ -70,6 +70,8 @@ Changes in 'pints/caller/main.nf':
      //                    ("$input".contains(".bw")) ? "--bw-pl ${input[0]} --bw-mn ${input[1]}" :
      //                    error "Please use bam or BigWig files"
 +    def chr = chr_name ? "--chromosome-start-with $chr_name" : ''
++    // --chromosome-start-with is a prefix match, --filters drops the other contigs sharing it
++    def filters = chr_exclude ? "--filters " + chr_exclude.collect { contig -> "'${contig}'" }.join(' ') : ''
      """
      pints_caller \\
 -        --bam-file $bams \\
@@ -80,6 +82,7 @@ Changes in 'pints/caller/main.nf':
          --dont-check-updates \\
          --exp-type $assay_type \\
 +        $chr \\
++        $filters \\
          $args
  
      cat <<-END_VERSIONS > versions.yml
