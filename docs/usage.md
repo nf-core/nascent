@@ -197,6 +197,19 @@ HOMER uses uniquely mappable regions to improve transcript detection in repetiti
 
 To find the full list of uniqmaps supplied by the author check http://homer.ucsd.edu/homer/data/uniqmap/. To build a uniqmap for a genome that isn't supported, check out [homer-uniqmap-nf](https://github.com/Functional-Genomics-Lab/homer-uniqmap-nf).
 
+`--homer_uniqmap` takes a directory or a `.zip` of one. HOMER reads one file per strand and contig, named after the contig exactly as in your FASTA:
+
+```text
+<uniqmap directory>/
+├── chr1.p.uniqmap
+├── chr1.n.uniqmap
+└── ...
+```
+
+The pipeline arranges the files this way before running HOMER: they may sit in subdirectories, as in HOMER's own zip files, and a prefix before the contig name is removed (`GRCh38_chr21.p.uniqmap` becomes `chr21.p.uniqmap`).
+The run fails if no file is named after a contig, for example with `chr1` files and a genome whose contigs are named `1`. HOMER itself would call no transcripts without any error.
+Contigs that have no uniqmap files are treated by HOMER as having no mappable positions.
+
 The transcript detection algorithm:
 
 1. Tracks along each strand looking for continuous GRO-seq signal

@@ -1,0 +1,48 @@
+nextflow_workflow {
+
+    name "Test Workflow PREPARE_GENOME"
+    script "../prepare_genome.nf"
+    workflow "PREPARE_GENOME"
+
+    tag "subworkflows"
+    tag "subworkflows_local"
+    tag "prepare_genome"
+    tag "uniqmap"
+
+    test("zipped uniqmap with save_reference - publishes only the prepared directory") {
+
+        when {
+            params {
+                outdir         = "$outputDir"
+                save_reference = true
+            }
+            workflow {
+                """
+                input[0]  = []
+                input[1]  = '${projectDir}/subworkflows/local/tests/fixtures/chr21.fa'
+                input[2]  = '${projectDir}/tests/config/wanted_region.bed'
+                input[3]  = null
+                input[4]  = '${projectDir}/tests/config/wanted_region.bed'
+                input[5]  = null
+                input[6]  = null
+                input[7]  = null
+                input[8]  = null
+                input[9]  = null
+                input[10] = null
+                input[11] = params.pipelines_testdata_base_path + 'reference/uniqmap.GRCh38_chr21.50nt.zip'
+                """
+            }
+        }
+
+        then {
+            def published = new File("$outputDir/reference/uniqmap.GRCh38_chr21.50nt")
+            assertAll(
+                { assert workflow.success },
+                // Flat, so that the directory can be passed back as --homer_uniqmap
+                { assert published.list()?.sort() == ['chr21.n.uniqmap', 'chr21.p.uniqmap'] },
+                { assert !new File("$outputDir/reference/prepared").exists() },
+                { assert !new File("$outputDir/unzip").exists() },
+            )
+        }
+    }
+}

@@ -284,7 +284,7 @@
                 },
                 "homer_uniqmap": {
                     "type": "string",
-                    "description": "Path to HOMER uniqmap file or URL to download.",
+                    "description": "Path or URL to a HOMER uniqmap directory, or a `.zip` of one.",
                     "fa_icon": "fas fa-file-archive",
                     "help_text": "> **NB** If none provided, will be downloaded automatically from the HOMER website. See nf-core/references for generation",
                     "hidden": true
