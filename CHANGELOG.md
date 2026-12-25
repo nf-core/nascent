@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixes
 
-- HISAT2 alignment no longer fails intermittently under Singularity and Apptainer with `mkfifo(/tmp/<n>.unp) failed`. hisat2 pipes gzipped reads through a fifo named after its PID in `/tmp`; containers have their own PID namespace but shared the host `/tmp`, so concurrent tasks could pick the same name. `HISAT2_ALIGN` now runs with `--contain`, which gives it a private `/tmp`
+- [#255](https://github.com/nf-core/nascent/pull/255) - HISAT2 alignment no longer fails intermittently under Singularity and Apptainer with `mkfifo(/tmp/<n>.unp) failed`. hisat2 pipes gzipped reads through a fifo named after its PID in `/tmp`; containers have their own PID namespace but shared the host `/tmp`, so concurrent tasks could pick the same name. `HISAT2_ALIGN` now runs with `--contain`, which gives it a private `/tmp`
 
 ### Performance
 
