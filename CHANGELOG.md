@@ -5,6 +5,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## dev
 
+### Fixes
+
+- HISAT2 alignment no longer fails intermittently under Singularity and Apptainer with `mkfifo(/tmp/<n>.unp) failed`. hisat2 pipes gzipped reads through a fifo named after its PID in `/tmp`; containers have their own PID namespace but shared the host `/tmp`, so concurrent tasks could pick the same name. `HISAT2_ALIGN` now runs with `--contain`, which gives it a private `/tmp`
+
 ### Performance
 
 - groHMM parameter tuning requests 2 CPUs instead of 12, and transcript calling 4. Baum–Welch is single-threaded, and on GM_0h more CPUs did not shorten tuning; transcript calling took 19.9 min at 4 CPUs and 18.7 min at 12.
