@@ -1,0 +1,203 @@
+%% nf-core/nascent metro map, drawn with nf-metro (https://github.com/seqeralabs/nf-metro).
+%%
+%% This file is the source of nascent_metro_map_light.svg and nascent_metro_map_dark.svg.
+%% After editing it, check it and render both images again (nf-metro 3.3.0):
+%%
+%%   nf-metro validate docs/images/nascent_metro_map.mmd
+%%   nf-metro render docs/images/nascent_metro_map.mmd --mode light --no-chrome-css -o docs/images/nascent_metro_map_light.svg
+%%   nf-metro render docs/images/nascent_metro_map.mmd --mode dark --no-chrome-css -o docs/images/nascent_metro_map_dark.svg
+%%
+%% The map is a summary, not a trace of every process. Keep it in line with the
+%% "Pipeline summary" in README.md.
+
+%%metro title: nf-core/nascent
+%%metro logo: nf-core-nascent_logo_light.png | nf-core-nascent_logo_dark.png
+%%metro legend: bl
+%%metro diamond_style: symmetric
+
+%% Lines are the analysis routes. Which of them run depends on --assay_type.
+%%metro line: core | QC, coverage graphs and gene counts (all assays) | #24b064
+%%metro line: pints | PINTS transcript identification (all assays) | #0570b0
+%%metro line: homer | HOMER transcript identification (GRO-seq) | #f5a623
+%%metro line: grohmm | groHMM transcript identification (GRO-seq) | #e63946
+
+%%metro file: fastq_in | FASTQ
+%%metro file: bigwig_out | bigWig
+%%metro file: report_out | HTML
+
+%% Steps that only run when a parameter asks for them (or can be skipped with one):
+%% fastp (--skip_trimming), UMI-tools dedup (--with_umi), groHMM (--skip_grohmm)
+%% and BEDTools intersect (--filter_bed, --intersect_bed).
+%%metro marker: fastp | circle, #8c8c8c
+%%metro marker: umitools_dedup | circle, #8c8c8c
+%%metro marker: grohmm_tuning | circle, #8c8c8c
+%%metro marker: grohmm_calling | circle, #8c8c8c
+%%metro marker: bedtools_intersect | circle, #8c8c8c
+%%metro marker_legend: circle, #8c8c8c | Optional step
+
+%% Process mappings for the live view (nf-metro serve, nf-metro check-mapping).
+%% Each value is the tail of the process name under the scope.
+%%metro process_scope: NFCORE_NASCENT:NASCENT
+%%metro process: cat_fastq | CAT_FASTQ
+%%metro process: fastqc | FASTQC
+%%metro process: fastp | FASTP
+%%metro process: bwa | PREPARE_GENOME:BWA_INDEX
+%%metro process: bwa | FASTQ_ALIGN_BWA:BWA_MEM
+%%metro process: bwamem2 | PREPARE_GENOME:BWAMEM2_INDEX
+%%metro process: bwamem2 | ALIGN_BWAMEM2:BWAMEM2_MEM
+%%metro process: minibwa | PREPARE_GENOME:MINIBWA_INDEX
+%%metro process: minibwa | ALIGN_MINIBWA:MINIBWA_MAP
+%%metro process: dragmap | PREPARE_GENOME:DRAGMAP_HASHTABLE
+%%metro process: dragmap | ALIGN_DRAGMAP:DRAGMAP_ALIGN
+%%metro process: bowtie2 | PREPARE_GENOME:BOWTIE2_BUILD
+%%metro process: bowtie2 | FASTQ_ALIGN_BOWTIE2:BOWTIE2_ALIGN
+%%metro process: hisat2 | UNTAR_HISAT2_INDEX
+%%metro process: hisat2 | FASTQ_ALIGN_HISAT2:HISAT2_ALIGN
+%%metro process: star | STAR_GENOMEGENERATE
+%%metro process: star | UNTAR_STAR_INDEX
+%%metro process: star | FASTQ_ALIGN_STAR:STAR_ALIGN
+%%metro process: samtools | SAMTOOLS_SORT
+%%metro process: samtools | BAM_SORT_STATS_SAMTOOLS:SAMTOOLS_INDEX
+%%metro process: samtools | BAM_SORT_STATS_SAMTOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_STATS
+%%metro process: samtools | BAM_SORT_STATS_SAMTOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_FLAGSTAT
+%%metro process: samtools | BAM_SORT_STATS_SAMTOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_IDXSTATS
+%%metro process: samtools | BAM_SORT_STATS_SAMTOOLS_GENOME:SAMTOOLS_INDEX
+%%metro process: samtools | BAM_SORT_STATS_SAMTOOLS_GENOME:BAM_STATS_SAMTOOLS:SAMTOOLS_STATS
+%%metro process: samtools | BAM_SORT_STATS_SAMTOOLS_GENOME:BAM_STATS_SAMTOOLS:SAMTOOLS_FLAGSTAT
+%%metro process: samtools | BAM_SORT_STATS_SAMTOOLS_GENOME:BAM_STATS_SAMTOOLS:SAMTOOLS_IDXSTATS
+%%metro process: samtools | BAM_SORT_STATS_SAMTOOLS_TRANSCRIPTOME:SAMTOOLS_INDEX
+%%metro process: samtools | BAM_SORT_STATS_SAMTOOLS_TRANSCRIPTOME:BAM_STATS_SAMTOOLS:SAMTOOLS_STATS
+%%metro process: samtools | BAM_SORT_STATS_SAMTOOLS_TRANSCRIPTOME:BAM_STATS_SAMTOOLS:SAMTOOLS_FLAGSTAT
+%%metro process: samtools | BAM_SORT_STATS_SAMTOOLS_TRANSCRIPTOME:BAM_STATS_SAMTOOLS:SAMTOOLS_IDXSTATS
+%%metro process: umitools_dedup | BAM_DEDUP_STATS_SAMTOOLS_UMITOOLS:UMITOOLS_DEDUP
+%%metro process: umitools_dedup | BAM_DEDUP_STATS_SAMTOOLS_UMITOOLS:SAMTOOLS_INDEX
+%%metro process: umitools_dedup | BAM_DEDUP_STATS_SAMTOOLS_UMITOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_STATS
+%%metro process: umitools_dedup | BAM_DEDUP_STATS_SAMTOOLS_UMITOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_FLAGSTAT
+%%metro process: umitools_dedup | BAM_DEDUP_STATS_SAMTOOLS_UMITOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_IDXSTATS
+%%metro process: preseq | QUALITY_CONTROL:PRESEQ_CCURVE
+%%metro process: preseq | QUALITY_CONTROL:PRESEQ_LCEXTRAP
+%%metro process: rseqc | QUALITY_CONTROL:BAM_RSEQC:RSEQC_INFEREXPERIMENT
+%%metro process: rseqc | QUALITY_CONTROL:BAM_RSEQC:RSEQC_READDISTRIBUTION
+%%metro process: rseqc | QUALITY_CONTROL:BAM_RSEQC:RSEQC_READDUPLICATION
+%%metro process: bbmap_pileup | QUALITY_CONTROL:BBMAP_PILEUP
+%%metro process: deeptools | COVERAGE_GRAPHS:DEEPTOOLS_BAMCOVERAGE_PLUS
+%%metro process: deeptools | COVERAGE_GRAPHS:DEEPTOOLS_BAMCOVERAGE_MINUS
+%%metro process: deeptools | COVERAGE_GRAPHS:FLIP_STRAND
+%%metro process: pints_visualizer | COVERAGE_GRAPHS:PINTS_VISUALIZER
+%%metro process: grohmm_tuning | TRANSCRIPT_INDENTIFICATION:GROHMM:GROHMM_PARAMETERTUNING
+%%metro process: grohmm_calling | TRANSCRIPT_INDENTIFICATION:GROHMM:GROHMM_TRANSCRIPTCALLING
+%%metro process: homer_tagdir | TRANSCRIPT_INDENTIFICATION:HOMER_GROSEQ:HOMER_MAKETAGDIRECTORY
+%%metro process: homer_tagdir | TRANSCRIPT_INDENTIFICATION:HOMER_GROSEQ:HOMER_MAKEUCSCFILE
+%%metro process: homer_findpeaks | TRANSCRIPT_INDENTIFICATION:HOMER_GROSEQ:HOMER_FINDPEAKS
+%%metro process: homer_findpeaks | TRANSCRIPT_INDENTIFICATION:HOMER_GROSEQ:HOMER_POS2BED
+%%metro process: samtools_merge | TRANSCRIPT_INDENTIFICATION:SAMTOOLS_MERGE
+%%metro process: pints_caller | TRANSCRIPT_INDENTIFICATION:PINTS_CALLER
+%%metro process: bedtools_merge | TRANSCRIPT_INDENTIFICATION:CAT_CAT
+%%metro process: bedtools_merge | TRANSCRIPT_INDENTIFICATION:BEDTOOLS_SORT
+%%metro process: bedtools_merge | TRANSCRIPT_INDENTIFICATION:BEDTOOLS_MERGE
+%%metro process: bedtools_intersect | TRANSCRIPT_INDENTIFICATION:BEDTOOLS_INTERSECT_FILTER
+%%metro process: bedtools_intersect | TRANSCRIPT_INDENTIFICATION:BEDTOOLS_INTERSECT
+%%metro process: featurecounts_predicted | BED2SAF
+%%metro process: featurecounts_predicted | SUBREAD_FEATURECOUNTS_PREDICTED
+%%metro process: featurecounts_gene | SUBREAD_FEATURECOUNTS_GENE
+%%metro process: multiqc | MULTIQC
+
+graph LR
+    subgraph preprocessing [Pre-processing]
+        fastq_in[ ]
+        cat_fastq[cat FASTQ]
+        fastqc[FastQC]
+        fastp[fastp]
+
+        fastq_in -->|core,pints,homer,grohmm| cat_fastq
+        cat_fastq -->|core,pints,homer,grohmm| fastqc
+        fastqc -->|core,pints,homer,grohmm| fastp
+    end
+
+    subgraph alignment [Alignment (one aligner per run)]
+        %% Every run uses the one aligner set with --aligner, so the lines fan out over all seven
+        _reads
+        bwa[BWA]
+        bwamem2[BWA-MEM2]
+        minibwa[MiniBWA]
+        dragmap[DRAGMAP]
+        bowtie2[Bowtie 2]
+        hisat2[HISAT2]
+        star[STAR]
+        samtools[SAMtools]
+        umitools_dedup[UMI-tools dedup]
+
+        _reads -->|core,pints,homer,grohmm| bwa
+        _reads -->|core,pints,homer,grohmm| bwamem2
+        _reads -->|core,pints,homer,grohmm| minibwa
+        _reads -->|core,pints,homer,grohmm| dragmap
+        _reads -->|core,pints,homer,grohmm| bowtie2
+        _reads -->|core,pints,homer,grohmm| hisat2
+        _reads -->|core,pints,homer,grohmm| star
+        bwa -->|core,pints,homer,grohmm| samtools
+        bwamem2 -->|core,pints,homer,grohmm| samtools
+        minibwa -->|core,pints,homer,grohmm| samtools
+        dragmap -->|core,pints,homer,grohmm| samtools
+        bowtie2 -->|core,pints,homer,grohmm| samtools
+        hisat2 -->|core,pints,homer,grohmm| samtools
+        star -->|core,pints,homer,grohmm| samtools
+        samtools -->|core,pints,homer,grohmm| umitools_dedup
+    end
+
+    subgraph qc [Quality control]
+        preseq[Preseq]
+        rseqc[RSeQC]
+        bbmap_pileup[BBMap pileup]
+
+        preseq -->|core| rseqc
+        rseqc -->|core| bbmap_pileup
+    end
+
+    subgraph coverage [Coverage graphs]
+        deeptools[deepTools bamCoverage]
+        pints_visualizer[PINTS visualizer]
+        bigwig_out[ ]
+
+        deeptools -->|core| pints_visualizer
+        pints_visualizer -->|core| bigwig_out
+    end
+
+    subgraph transcript_id [Transcript identification]
+        samtools_merge[SAMtools merge]
+        pints_caller[PINTS caller]
+        bedtools_merge[BEDTools merge]
+        homer_tagdir[HOMER tag directory]
+        homer_findpeaks[HOMER findPeaks]
+        grohmm_tuning[groHMM tuning]
+        grohmm_calling[groHMM calling]
+        bedtools_intersect[BEDTools intersect]
+
+        samtools_merge -->|pints| pints_caller
+        pints_caller -->|pints| bedtools_merge
+        homer_tagdir -->|homer| homer_findpeaks
+        grohmm_tuning -->|grohmm| grohmm_calling
+        bedtools_merge -->|pints| bedtools_intersect
+        homer_findpeaks -->|homer| bedtools_intersect
+        grohmm_calling -->|grohmm| bedtools_intersect
+    end
+
+    subgraph quantification [Quantification and reporting]
+        featurecounts_gene[featureCounts genes]
+        featurecounts_predicted[featureCounts transcripts]
+        multiqc[MultiQC]
+        report_out[ ]
+
+        featurecounts_gene -->|core| multiqc
+        featurecounts_predicted -->|pints,homer,grohmm| multiqc
+        multiqc -->|core,pints,homer,grohmm| report_out
+    end
+
+    %% Inter-section edges
+    fastp -->|core,pints,homer,grohmm| _reads
+    umitools_dedup -->|core| preseq
+    umitools_dedup -->|core| deeptools
+    umitools_dedup -->|pints| samtools_merge
+    umitools_dedup -->|homer| homer_tagdir
+    umitools_dedup -->|grohmm| grohmm_tuning
+    bbmap_pileup -->|core| featurecounts_gene
+    bedtools_intersect -->|pints,homer,grohmm| featurecounts_predicted

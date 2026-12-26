@@ -4,8 +4,8 @@ process BED2SAF {
 
     conda "conda-forge::gawk=5.1.0"
     container "${workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/ubuntu:20.04'
-        : 'nf-core/ubuntu:20.04'}"
+        ? 'https://depot.galaxyproject.org/singularity/gawk:5.1.0'
+        : 'biocontainers/gawk:5.1.0'}"
 
     input:
     tuple val(meta), path(bed)
@@ -25,7 +25,7 @@ process BED2SAF {
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        gawk: \$(echo \$(gawk --version 2>&1) | sed 's/^.*GNU Awk //; s/, .*\$//')
+        awk: \$(awk -W version 2>&1 | sed -n '1{s/,.*//;p}')
     END_VERSIONS
     """
 }

@@ -36,13 +36,12 @@ workflow GROHMM {
             skip: 1,
             newLine: false,
             storeDir: "${params.outdir}/transcript_identification/grohmm/",
-        )
-    { meta, file ->
-        filename = "${meta.id}.${meta.single_end ? 'SE': 'PE' }.tuning.csv"
-        [filename, file.text]
-    }
+        ) { meta, file ->
+            def filename = "${meta.id}.${meta.single_end ? 'SE': 'PE' }.tuning.csv"
+            [filename, file.text]
+        }
         .map { path ->
-            meta = [
+            def meta = [
                 id:path.getSimpleName(),
                 single_end: path.getName().split("\\.")[1] == 'SE' ? true : false
             ]

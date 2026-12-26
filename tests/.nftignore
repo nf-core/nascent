@@ -1,3 +1,4 @@
+.DS_Store
 preprocessing/fastqc/*.{html,zip}
 preprocessing/fastp/*.{html,log}
 
@@ -24,6 +25,7 @@ hisat2/log/*.hisat2.summary.log
 **/*.bedGraph.gz
 **/tagInfo.txt
 **/*.{bam,bai}
+**/*.{cram,crai}
 **/*.featureCounts.txt
 **/*.featureCounts.txt.summary
 **/*.pdf

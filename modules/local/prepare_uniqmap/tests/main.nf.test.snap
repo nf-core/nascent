@@ -1,0 +1,118 @@
+{
+    "HOMER download layout - one directory deep": {
+        "content": [
+            {
+                "0": [
+                    [
+                        "chr21.n.uniqmap:md5,c7f05a0c1e039a91032f472027391168",
+                        "chr21.p.uniqmap:md5,b2c7d4b010c1ab5f6509ce7e57dab5b6"
+                    ]
+                ],
+                "1": [
+                    "versions.yml:md5,85a9b61122908485236f6fcc814ccd29"
+                ],
+                "uniqmap": [
+                    [
+                        "chr21.n.uniqmap:md5,c7f05a0c1e039a91032f472027391168",
+                        "chr21.p.uniqmap:md5,b2c7d4b010c1ab5f6509ce7e57dab5b6"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,85a9b61122908485236f6fcc814ccd29"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-23T11:09:52.845978",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.06.0"
+        }
+    },
+    "stub": {
+        "content": [
+            {
+                "0": [
+                    [
+                        
+                    ]
+                ],
+                "1": [
+                    "versions.yml:md5,85a9b61122908485236f6fcc814ccd29"
+                ],
+                "uniqmap": [
+                    [
+                        
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,85a9b61122908485236f6fcc814ccd29"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-23T11:11:17.882577",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.06.0"
+        }
+    },
+    "test-datasets zip layout - nested and assembly-prefixed": {
+        "content": [
+            {
+                "0": [
+                    [
+                        "chr21.n.uniqmap:md5,4b47c9ab11b79cd9725a5b9c0e46e59c",
+                        "chr21.p.uniqmap:md5,1998e02829c0c165a72c5facf58bbf5e"
+                    ]
+                ],
+                "1": [
+                    "versions.yml:md5,85a9b61122908485236f6fcc814ccd29"
+                ],
+                "uniqmap": [
+                    [
+                        "chr21.n.uniqmap:md5,4b47c9ab11b79cd9725a5b9c0e46e59c",
+                        "chr21.p.uniqmap:md5,1998e02829c0c165a72c5facf58bbf5e"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,85a9b61122908485236f6fcc814ccd29"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-23T11:08:54.854142",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.06.0"
+        }
+    },
+    "flat directory named after the contigs - unchanged": {
+        "content": [
+            {
+                "0": [
+                    [
+                        "chr1.n.uniqmap:md5,1c5513ccc1760274a88e5d1c1883b4f2",
+                        "chr1.p.uniqmap:md5,957ec383d7e367e6f8c530926716bedf",
+                        "chr1_KI270706v1_random.p.uniqmap:md5,d3262c9ed7dd308e5c89f3eea7106055"
+                    ]
+                ],
+                "1": [
+                    "versions.yml:md5,85a9b61122908485236f6fcc814ccd29"
+                ],
+                "uniqmap": [
+                    [
+                        "chr1.n.uniqmap:md5,1c5513ccc1760274a88e5d1c1883b4f2",
+                        "chr1.p.uniqmap:md5,957ec383d7e367e6f8c530926716bedf",
+                        "chr1_KI270706v1_random.p.uniqmap:md5,d3262c9ed7dd308e5c89f3eea7106055"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,85a9b61122908485236f6fcc814ccd29"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-23T11:09:20.522198",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.06.0"
+        }
+    }
+}

@@ -9,7 +9,7 @@ process PINTS_CALLER {
         'community.wave.seqera.io/library/pybedtools_bedtools_htslib_pip_pypints:39699b96998ec5f6' }"
 
     input:
-    tuple val(meta), path(bam, arity: '1'), val(chr_name)
+    tuple val(meta), path(bam, arity: '1'), val(chr_name), val(chr_exclude)
     val assay_type
 
     output:
@@ -30,6 +30,8 @@ process PINTS_CALLER {
     //                    ("$input".contains(".bw")) ? "--bw-pl ${input[0]} --bw-mn ${input[1]}" :
     //                    error "Please use bam or BigWig files"
     def chr = chr_name ? "--chromosome-start-with $chr_name" : ''
+    // --chromosome-start-with is a prefix match, --filters drops the other contigs sharing it
+    def filters = chr_exclude ? "--filters " + chr_exclude.collect { contig -> "'${contig}'" }.join(' ') : ''
     """
     pints_caller \\
         --bam-file $bam \\
@@ -39,6 +41,7 @@ process PINTS_CALLER {
         --dont-check-updates \\
         --exp-type $assay_type \\
         $chr \\
+        $filters \\
         $args
 
     cat <<-END_VERSIONS > versions.yml

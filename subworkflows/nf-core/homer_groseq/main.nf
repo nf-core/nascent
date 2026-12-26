@@ -24,7 +24,7 @@ workflow HOMER_GROSEQ {
     if (!uniqmap) {
         ch_uniqmap = []
     }
-    else if (uniqmap.endsWith('.zip')) {
+    else if (uniqmap instanceof CharSequence && uniqmap.endsWith('.zip')) {
         ch_uniqmap = UNZIP([[:], uniqmap]).unzipped_archive.map { it[1] }
         ch_versions = ch_versions.mix(UNZIP.out.versions)
     }

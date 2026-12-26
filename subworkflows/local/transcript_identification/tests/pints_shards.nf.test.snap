@@ -1,0 +1,69 @@
+{
+    "PINTS shards only call peaks on their own contig": {
+        "content": [
+            [
+                [
+                    "sample_chr10_1_bidirectional_peaks.bed",
+                    [
+                        "chr10 50348 50537",
+                        "chr10 64348 64537",
+                        "chr10 78348 78537"
+                    ]
+                ],
+                [
+                    "sample_chr10_1_divergent_peaks.bed",
+                    [
+                        "chr10 50348 50537",
+                        "chr10 64348 64537",
+                        "chr10 78348 78537"
+                    ]
+                ],
+                [
+                    "sample_chr10_1_unidirectional_peaks.bed",
+                    [
+                        "chr10 57498 57537",
+                        "chr10 71498 71537",
+                        "chr10 85498 85537"
+                    ]
+                ],
+                [
+                    "sample_chr1_1_bidirectional_peaks.bed",
+                    [
+                        "chr1 48848 49037",
+                        "chr1 62848 63037",
+                        "chr1 76848 77037"
+                    ]
+                ],
+                [
+                    "sample_chr1_1_divergent_peaks.bed",
+                    [
+                        "chr1 48848 49037",
+                        "chr1 62848 63037",
+                        "chr1 76848 77037"
+                    ]
+                ],
+                [
+                    "sample_chr1_1_unidirectional_peaks.bed",
+                    [
+                        "chr1 55998 56037",
+                        "chr1 69998 70037",
+                        "chr1 83998 84037"
+                    ]
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "sample"
+                    },
+                    "sample_merged.bed:md5,e2d1a7f4be4879b6bf67a39f90f137aa"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-23T12:25:33.485056",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.06.0"
+        }
+    }
+}

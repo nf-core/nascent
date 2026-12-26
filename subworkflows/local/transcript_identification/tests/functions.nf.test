@@ -1,0 +1,164 @@
+nextflow_function {
+
+    name "Test Functions"
+    script "../main.nf"
+    tag "subworkflows"
+    tag "transcript_identification"
+
+    // https://github.com/nf-core/nascent/issues/215
+    test("pintsContigs - default pattern only keeps the assembled chromosomes") {
+
+        function "pintsContigs"
+
+        when {
+            function {
+                """
+                def sizes = file("\${workDir}/genome.sizes")
+                sizes.text = [
+                    // UCSC hg38
+                    "chr1", "chr10", "chr21", "chrX", "chrY", "chrM", "chrEBV",
+                    "chr1_KI270706v1_random", "chrUn_GL000195v1", "chr6_GL000250v2_alt", "chr1_KN196472v1_fix", "chrUn_JTFH01000001v1_decoy",
+                    // GENCODE / Ensembl GRCh38
+                    "1", "21", "X", "GL000226.1", "KI270442.1",
+                ].collect { contig -> contig + "\\t1000" }.join("\\n") + "\\n"
+                input[0] = sizes
+                input[1] = params.pints_skip_contigs
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == ["chr1", "chr10", "chr21", "chrX", "1", "21", "X"] },
+            )
+        }
+    }
+
+    test("pintsContigs - custom pattern") {
+
+        function "pintsContigs"
+
+        when {
+            function {
+                """
+                def sizes = file("\${workDir}/genome.sizes")
+                sizes.text = "1\\t1000\\nMT\\t100\\nJH584299.1\\t100\\nchrY\\t100\\n"
+                input[0] = sizes
+                input[1] = '^JH|^MT\$'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == ["1", "chrY"] },
+            )
+        }
+    }
+
+    test("pintsContigs - no pattern keeps every contig") {
+
+        function "pintsContigs"
+
+        when {
+            function {
+                """
+                def sizes = file("\${workDir}/genome.sizes")
+                sizes.text = "chr1\\t1000\\nchrM\\t100\\nchrUn_GL000195v1\\t100\\n"
+                input[0] = sizes
+                input[1] = null
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == ["chr1", "chrM", "chrUn_GL000195v1"] },
+            )
+        }
+    }
+
+    test("pintsShards - leaves out every other contig that shares the prefix, skipped ones too") {
+
+        function "pintsShards"
+
+        when {
+            function {
+                """
+                def sizes = file("\${workDir}/genome.sizes")
+                sizes.text = ["chr1", "chr10", "chr2", "chr21", "chrX", "chr1_KI270706v1_random", "chr11", "chrY"]
+                    .collect { contig -> contig + "\\t1000" }.join("\\n") + "\\n"
+                input[0] = sizes
+                input[1] = params.pints_skip_contigs
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == [
+                    ["chr1", ["chr10", "chr1_KI270706v1_random", "chr11"]],
+                    ["chr10", []],
+                    ["chr2", ["chr21"]],
+                    ["chr21", []],
+                    ["chrX", []],
+                    ["chr11", []],
+                ] },
+            )
+        }
+    }
+
+    // https://github.com/nf-core/nascent/issues/95
+    test("hasTranscripts - warns about an empty BED file") {
+
+        function "hasTranscripts"
+
+        when {
+            function {
+                """
+                def bed = file("\${workDir}/cd4_merged.bed")
+                bed.text = ""
+                input[0] = [id: 'cd4']
+                input[1] = bed
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == false },
+                // nf-test runs Nextflow with -quiet, so the warning only shows up in the Nextflow log
+                { assert path("${metaDir}/nextflow.log").readLines().any { it.contains(" WARN ") && it.contains("No transcripts were identified for 'cd4' in 'cd4_merged.bed'") } },
+            )
+        }
+    }
+
+    test("hasTranscripts - keeps a BED file with transcripts quietly") {
+
+        function "hasTranscripts"
+
+        when {
+            function {
+                """
+                def bed = file("\${workDir}/cd4_merged.bed")
+                bed.text = "chr21\\t100\\t200\\n"
+                input[0] = [id: 'cd4']
+                input[1] = bed
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == true },
+                { assert !path("${metaDir}/nextflow.log").text.contains("No transcripts were identified") },
+            )
+        }
+    }
+}
