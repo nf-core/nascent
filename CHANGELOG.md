@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixes
 
 - [#255](https://github.com/nf-core/nascent/pull/255) - HISAT2 alignment no longer fails intermittently under Singularity and Apptainer with `mkfifo(/tmp/<n>.unp) failed`. hisat2 pipes gzipped reads through a fifo named after its PID in `/tmp`; containers have their own PID namespace but shared the host `/tmp`, so concurrent tasks could pick the same name. `HISAT2_ALIGN` now runs with `--contain`, which gives it a private `/tmp`
-- HISAT2_ALIGN is patched to hisat2 2.2.3, which fixed `--temp-directory`, and now writes its fifos to a fresh temporary directory per task. This replaces the `--contain` workaround from #255 and also covers conda and other container engines. Alignments on the test data are unchanged
+- [#257](https://github.com/nf-core/nascent/pull/257) - HISAT2_ALIGN is patched to hisat2 2.2.3, which fixed `--temp-directory`, and now writes its fifos to a fresh temporary directory per task. This replaces the `--contain` workaround from #255 and also covers conda and other container engines. Alignments on the test data are unchanged
 
 ### Performance
 
