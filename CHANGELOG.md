@@ -5,6 +5,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## dev
 
+### Fixes
+
+- [#255](https://github.com/nf-core/nascent/pull/255) - HISAT2 alignment no longer fails intermittently under Singularity and Apptainer with `mkfifo(/tmp/<n>.unp) failed`. hisat2 pipes gzipped reads through a fifo named after its PID in `/tmp`; containers have their own PID namespace but shared the host `/tmp`, so concurrent tasks could pick the same name. `HISAT2_ALIGN` now runs with `--contain`, which gives it a private `/tmp`
+
 ### Performance
 
 - groHMM's Docker and Singularity images use a groHMM build with the Blood dgamma cache. Its training uses about 5.5x less CPU, with byte-identical tuning tables and transcript calls on all 63 GM_0h tuning fits. Conda still installs stock groHMM ([#249](https://github.com/nf-core/nascent/issues/249)).
