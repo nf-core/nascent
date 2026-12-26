@@ -1,0 +1,19 @@
+Changes in component 'nf-core/homer_groseq'
+'subworkflows/nf-core/homer_groseq/meta.yml' is unchanged
+Changes in 'homer_groseq/main.nf':
+--- subworkflows/nf-core/homer_groseq/main.nf
++++ subworkflows/nf-core/homer_groseq/main.nf
+@@ -24,7 +24,7 @@
+     if (!uniqmap) {
+         ch_uniqmap = []
+     }
+-    else if (uniqmap.endsWith('.zip')) {
++    else if (uniqmap instanceof CharSequence && uniqmap.endsWith('.zip')) {
+         ch_uniqmap = UNZIP([[:], uniqmap]).unzipped_archive.map { it[1] }
+         ch_versions = ch_versions.mix(UNZIP.out.versions)
+     }
+
+'subworkflows/nf-core/homer_groseq/tests/main.nf.test.snap' is unchanged
+'subworkflows/nf-core/homer_groseq/tests/bed.config' is unchanged
+'subworkflows/nf-core/homer_groseq/tests/main.nf.test' is unchanged
+************************************************************

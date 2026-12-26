@@ -3,36 +3,33 @@
         "content": [
             55
         ],
+        "timestamp": "2026-12-17T14:32:31.834469483",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.1"
-        },
-        "timestamp": "2024-11-25T20:54:01.863106"
+            "nf-test": "0.9.4",
+            "nextflow": "25.10.4"
+        }
     },
     "Should work with BWA Index": {
         "content": [
-            59
+            56
         ],
+        "timestamp": "2026-12-17T14:35:34.929554756",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.2"
-        },
-        "timestamp": "2024-12-18T08:28:08.960886"
+            "nf-test": "0.9.4",
+            "nextflow": "25.10.4"
+        }
     },
     "Should run with defaults": {
         "content": [
-            149,
+            143,
             {
                 "BBMAP_PILEUP": {
                     "bbmap": 39.01,
-                    "samtools": "1.16.1",
-                    "pigz": 2.6
+                    "pigz": 2.6,
+                    "samtools": "1.16.1"
                 },
-                "BEDTOOLS_GENOMECOV_MINUS": {
-                    "bedtools": "2.31.1"
-                },
-                "BEDTOOLS_GENOMECOV_PLUS": {
-                    "bedtools": "2.31.1"
+                "BED2SAF": {
+                    "awk": "GNU Awk 5.1.0"
                 },
                 "BEDTOOLS_INTERSECT": {
                     "bedtools": "2.31.1"
@@ -69,18 +66,31 @@
                     "fastp": "0.23.4"
                 },
                 "FASTQC": {
-                    "fastqc": "0.12.1"
+                    "fastqc": "0.13.0"
                 },
                 "GTF2BED": {
                     "perl": "5.26.2"
+                },
+                "HOMER_FINDPEAKS": {
+                    "homer": 4.11
                 },
                 "HOMER_MAKETAGDIRECTORY": {
                     "homer": 4.11,
                     "samtools": 1.21
                 },
+                "HOMER_MAKEUCSCFILE": {
+                    "homer": 4.11
+                },
+                "HOMER_POS2BED": {
+                    "homer": 4.11
+                },
                 "PINTS_CALLER": {
-                    "python": "3.12.6",
-                    "pints": "1.1.13"
+                    "pints": "1.1.13",
+                    "python": "3.12.6"
+                },
+                "PINTS_VISUALIZER": {
+                    "pints": "1.1.13",
+                    "python": "3.12.6"
                 },
                 "PRESEQ_CCURVE": {
                     "preseq": "3.1.1"
@@ -97,7 +107,25 @@
                 "RSEQC_READDUPLICATION": {
                     "rseqc": "5.0.2"
                 },
+                "SAMTOOLS_CONVERT": {
+                    "samtools": "1.25"
+                },
+                "SAMTOOLS_FLAGSTAT": {
+                    "samtools": 1.21
+                },
+                "SAMTOOLS_IDXSTATS": {
+                    "samtools": 1.21
+                },
+                "SAMTOOLS_INDEX": {
+                    "samtools": 1.21
+                },
                 "SAMTOOLS_MERGE": {
+                    "samtools": 1.21
+                },
+                "SAMTOOLS_SORT": {
+                    "samtools": 1.21
+                },
+                "SAMTOOLS_STATS": {
                     "samtools": 1.21
                 },
                 "SUBREAD_FEATURECOUNTS_GENE": {
@@ -107,23 +135,23 @@
                     "subread": "2.0.1"
                 },
                 "Workflow": {
-                    "nf-core/nascent": "v2.3.0"
+                    "nf-core/nascent": "v3.0.0"
                 }
             },
             [
                 "bwa",
-                "bwa/cd4_REP1.sorted.bam",
-                "bwa/cd4_REP1.sorted.bam.bai",
-                "bwa/cd4_REP2.sorted.bam",
-                "bwa/cd4_REP2.sorted.bam.bai",
-                "bwa/cd4_REP3.sorted.bam",
-                "bwa/cd4_REP3.sorted.bam.bai",
-                "bwa/cd4_REP4.sorted.bam",
-                "bwa/cd4_REP4.sorted.bam.bai",
-                "bwa/jurkat_REP1.sorted.bam",
-                "bwa/jurkat_REP1.sorted.bam.bai",
-                "bwa/jurkat_REP2.sorted.bam",
-                "bwa/jurkat_REP2.sorted.bam.bai",
+                "bwa/cd4_REP1.sorted.cram",
+                "bwa/cd4_REP1.sorted.cram.crai",
+                "bwa/cd4_REP2.sorted.cram",
+                "bwa/cd4_REP2.sorted.cram.crai",
+                "bwa/cd4_REP3.sorted.cram",
+                "bwa/cd4_REP3.sorted.cram.crai",
+                "bwa/cd4_REP4.sorted.cram",
+                "bwa/cd4_REP4.sorted.cram.crai",
+                "bwa/jurkat_REP1.sorted.cram",
+                "bwa/jurkat_REP1.sorted.cram.crai",
+                "bwa/jurkat_REP2.sorted.cram",
+                "bwa/jurkat_REP2.sorted.cram.crai",
                 "bwa/samtools_stats",
                 "bwa/samtools_stats/cd4_REP1.sorted.bam.flagstat",
                 "bwa/samtools_stats/cd4_REP1.sorted.bam.idxstats",
@@ -147,38 +175,41 @@
                 "cat/cd4.bed",
                 "cat/jurkat.bed",
                 "coverage_graphs",
-                "coverage_graphs/cd4_REP1.dreg.bedGraph",
-                "coverage_graphs/cd4_REP1.minus.bedGraph",
                 "coverage_graphs/cd4_REP1.minus.bigWig",
-                "coverage_graphs/cd4_REP1.plus.bedGraph",
                 "coverage_graphs/cd4_REP1.plus.bigWig",
-                "coverage_graphs/cd4_REP2.dreg.bedGraph",
-                "coverage_graphs/cd4_REP2.minus.bedGraph",
+                "coverage_graphs/cd4_REP1_mn.bw",
+                "coverage_graphs/cd4_REP1_pl.bw",
                 "coverage_graphs/cd4_REP2.minus.bigWig",
-                "coverage_graphs/cd4_REP2.plus.bedGraph",
                 "coverage_graphs/cd4_REP2.plus.bigWig",
-                "coverage_graphs/cd4_REP3.dreg.bedGraph",
-                "coverage_graphs/cd4_REP3.minus.bedGraph",
+                "coverage_graphs/cd4_REP2_mn.bw",
+                "coverage_graphs/cd4_REP2_pl.bw",
                 "coverage_graphs/cd4_REP3.minus.bigWig",
-                "coverage_graphs/cd4_REP3.plus.bedGraph",
                 "coverage_graphs/cd4_REP3.plus.bigWig",
-                "coverage_graphs/cd4_REP4.dreg.bedGraph",
-                "coverage_graphs/cd4_REP4.minus.bedGraph",
+                "coverage_graphs/cd4_REP3_mn.bw",
+                "coverage_graphs/cd4_REP3_pl.bw",
                 "coverage_graphs/cd4_REP4.minus.bigWig",
-                "coverage_graphs/cd4_REP4.plus.bedGraph",
                 "coverage_graphs/cd4_REP4.plus.bigWig",
-                "coverage_graphs/jurkat_REP1.dreg.bedGraph",
-                "coverage_graphs/jurkat_REP1.minus.bedGraph",
+                "coverage_graphs/cd4_REP4_mn.bw",
+                "coverage_graphs/cd4_REP4_pl.bw",
                 "coverage_graphs/jurkat_REP1.minus.bigWig",
-                "coverage_graphs/jurkat_REP1.plus.bedGraph",
                 "coverage_graphs/jurkat_REP1.plus.bigWig",
-                "coverage_graphs/jurkat_REP2.dreg.bedGraph",
-                "coverage_graphs/jurkat_REP2.minus.bedGraph",
+                "coverage_graphs/jurkat_REP1_mn.bw",
+                "coverage_graphs/jurkat_REP1_pl.bw",
                 "coverage_graphs/jurkat_REP2.minus.bigWig",
-                "coverage_graphs/jurkat_REP2.plus.bedGraph",
                 "coverage_graphs/jurkat_REP2.plus.bigWig",
+                "coverage_graphs/jurkat_REP2_mn.bw",
+                "coverage_graphs/jurkat_REP2_pl.bw",
                 "multiqc",
                 "multiqc/multiqc_data",
+                "multiqc/multiqc_data/bbmap-covhist_plot.txt",
+                "multiqc/multiqc_data/bbmap.txt",
+                "multiqc/multiqc_data/fastp-seq-content-gc-plot_Read_1_After_filtering.txt",
+                "multiqc/multiqc_data/fastp-seq-content-gc-plot_Read_1_Before_filtering.txt",
+                "multiqc/multiqc_data/fastp-seq-content-n-plot_Read_1_After_filtering.txt",
+                "multiqc/multiqc_data/fastp-seq-content-n-plot_Read_1_Before_filtering.txt",
+                "multiqc/multiqc_data/fastp-seq-quality-plot_Read_1_After_filtering.txt",
+                "multiqc/multiqc_data/fastp-seq-quality-plot_Read_1_Before_filtering.txt",
+                "multiqc/multiqc_data/fastp_filtered_reads_plot.txt",
                 "multiqc/multiqc_data/fastqc-status-check-heatmap.txt",
                 "multiqc/multiqc_data/fastqc_adapter_content_plot.txt",
                 "multiqc/multiqc_data/fastqc_overrepresented_sequences_plot.txt",
@@ -190,14 +221,20 @@
                 "multiqc/multiqc_data/fastqc_sequence_counts_plot.txt",
                 "multiqc/multiqc_data/fastqc_sequence_duplication_levels_plot.txt",
                 "multiqc/multiqc_data/fastqc_top_overrepresented_sequences_table.txt",
+                "multiqc/multiqc_data/featureCounts_assignment_plot.txt",
                 "multiqc/multiqc_data/homer-tag-directory-gc-content.txt",
                 "multiqc/multiqc_data/homer-tag-info-dist.txt",
                 "multiqc/multiqc_data/homer-tag-length-dist.txt",
                 "multiqc/multiqc_data/homer_tagdir.txt",
+                "multiqc/multiqc_data/llms-full.txt",
                 "multiqc/multiqc_data/multiqc.log",
+                "multiqc/multiqc_data/multiqc.parquet",
                 "multiqc/multiqc_data/multiqc_citations.txt",
                 "multiqc/multiqc_data/multiqc_data.json",
+                "multiqc/multiqc_data/multiqc_fastp.txt",
                 "multiqc/multiqc_data/multiqc_fastqc.txt",
+                "multiqc/multiqc_data/multiqc_featurecounts_featurecounts_genes.txt",
+                "multiqc/multiqc_data/multiqc_featurecounts_featurecounts_predicted.txt",
                 "multiqc/multiqc_data/multiqc_general_stats.txt",
                 "multiqc/multiqc_data/multiqc_rseqc_infer_experiment.txt",
                 "multiqc/multiqc_data/multiqc_rseqc_read_distribution.txt",
@@ -212,8 +249,8 @@
                 "multiqc/multiqc_data/rseqc_read_distribution_plot.txt",
                 "multiqc/multiqc_data/rseqc_read_dups.txt",
                 "multiqc/multiqc_data/rseqc_read_dups_plot.txt",
-                "multiqc/multiqc_data/samtools-flagstat-dp_Percentage_of_total.txt",
-                "multiqc/multiqc_data/samtools-flagstat-dp_Read_counts.txt",
+                "multiqc/multiqc_data/samtools-flagstat-pct-table.txt",
+                "multiqc/multiqc_data/samtools-flagstat-table.txt",
                 "multiqc/multiqc_data/samtools-idxstats-mapped-reads-plot_Normalised_Counts.txt",
                 "multiqc/multiqc_data/samtools-idxstats-mapped-reads-plot_Observed_over_Expected_Counts.txt",
                 "multiqc/multiqc_data/samtools-idxstats-mapped-reads-plot_Raw_Counts.txt",
@@ -343,9 +380,6 @@
                 "quantification/nascent/cd4-group_cd4_intersect-transcripts.featureCounts.txt.summary",
                 "quantification/nascent/jurkat-group_cd4_intersect-transcripts.featureCounts.txt",
                 "quantification/nascent/jurkat-group_cd4_intersect-transcripts.featureCounts.txt.summary",
-                "samtools",
-                "samtools/cd4.bam",
-                "samtools/jurkat.bam",
                 "transcript_identification",
                 "transcript_identification/filtered",
                 "transcript_identification/filtered/cd4_filtered.bed",
@@ -407,38 +441,32 @@
                 "jurkat_REP2.sorted.bam.flagstat:md5,86ed47bd41a745ab59de473082c7742d",
                 "jurkat_REP2.sorted.bam.idxstats:md5,3db8f88c1f836eb5d10f37ca1df81ae9",
                 "jurkat_REP2.sorted.bam.stats:md5,141032fd40420e3aa80d37c7bf7ed2b1",
-                "cd4.bed:md5,76ee3b56d3e518f88a34b42039ec719c",
+                "cd4.bed:md5,864532d867843d8ad1545b90d5dcd762",
                 "jurkat.bed:md5,862a5e81119acc691845f3b426847401",
-                "cd4_REP1.dreg.bedGraph:md5,8948a8fa86d8f6d413b77983189ff56e",
-                "cd4_REP1.minus.bedGraph:md5,2a1c34f9d9ef9ff1b9da7874b9e3aaad",
                 "cd4_REP1.minus.bigWig:md5,5280319275c98dcce023779fa389884d",
-                "cd4_REP1.plus.bedGraph:md5,1509ec3a921e3109c5914e1bcef8cf33",
                 "cd4_REP1.plus.bigWig:md5,72ccab3173f2018a22a4b36841247ba2",
-                "cd4_REP2.dreg.bedGraph:md5,29f865a5668fae4a52a41589ac2b3179",
-                "cd4_REP2.minus.bedGraph:md5,c530bc34fa3ec7ac49e88ff65f9c2f92",
+                "cd4_REP1_mn.bw:md5,5938d3f206a298babb5327f5c0b88240",
+                "cd4_REP1_pl.bw:md5,34ca2f6e01f19a571ab699cfa8fafb8d",
                 "cd4_REP2.minus.bigWig:md5,5e748c794e037f441741f7f409c8c5ad",
-                "cd4_REP2.plus.bedGraph:md5,a675141da2874ec08d91591e5ea8242b",
                 "cd4_REP2.plus.bigWig:md5,08674d52e9eeb08807c33ed3e4b3d504",
-                "cd4_REP3.dreg.bedGraph:md5,201e690c619ee231416b643740141588",
-                "cd4_REP3.minus.bedGraph:md5,1c44c165f663d08c869a013b78f051b0",
+                "cd4_REP2_mn.bw:md5,e0022564805ed0039bce16dfba2b5aca",
+                "cd4_REP2_pl.bw:md5,60d57fcd241fca83f3f4cbdda2633054",
                 "cd4_REP3.minus.bigWig:md5,aa3f5e86c635e182f9173543751cfbfd",
-                "cd4_REP3.plus.bedGraph:md5,a475098ed14da6f3242c4cfdf3abb713",
                 "cd4_REP3.plus.bigWig:md5,b255ae7c47424c223c537d00ecc025b5",
-                "cd4_REP4.dreg.bedGraph:md5,dfcfce7df666c0e24a3d0d4e21447a0b",
-                "cd4_REP4.minus.bedGraph:md5,b7a3d3c822155dfd8052c67a330fd6d5",
+                "cd4_REP3_mn.bw:md5,e730dedcaded6227d5471b9bfc4ec66a",
+                "cd4_REP3_pl.bw:md5,ebce8ad0b51e794bce94b5e27c156e6f",
                 "cd4_REP4.minus.bigWig:md5,fc61c62613dc0f74a65c32419aba8f76",
-                "cd4_REP4.plus.bedGraph:md5,5623367b681562a2567afc62a8da4151",
                 "cd4_REP4.plus.bigWig:md5,ed00ad7a22c49860debc86cfa7ffb457",
-                "jurkat_REP1.dreg.bedGraph:md5,c25a4fb095e9f7d6766a3ce33e08f7d8",
-                "jurkat_REP1.minus.bedGraph:md5,8d5d9a41df6eb6c56b1bfd3f39dc1fc6",
+                "cd4_REP4_mn.bw:md5,da821ef400da4a1f629aeea914b24679",
+                "cd4_REP4_pl.bw:md5,bc20ad25bf688130a275b79f9d8138a9",
                 "jurkat_REP1.minus.bigWig:md5,d06c8015c996bf520fff17266fd01f84",
-                "jurkat_REP1.plus.bedGraph:md5,6ed63e5983edaa74fb3965676efdb674",
                 "jurkat_REP1.plus.bigWig:md5,7a02334f2c7300ffdb5a2253c0937390",
-                "jurkat_REP2.dreg.bedGraph:md5,aad861b6fd8d296fe6bb4bc82d5eeeed",
-                "jurkat_REP2.minus.bedGraph:md5,cd83486cb6bb71e6b6e31a69c94d0d85",
+                "jurkat_REP1_mn.bw:md5,e4aa40715fccb79dfc952c1276c09fe7",
+                "jurkat_REP1_pl.bw:md5,c8e083494c911814e8d9b2c4be4822b6",
                 "jurkat_REP2.minus.bigWig:md5,686f719978de948f7045acc95f9d1c82",
-                "jurkat_REP2.plus.bedGraph:md5,569e8a25c9cf48d1ef953f3da77c48a1",
                 "jurkat_REP2.plus.bigWig:md5,cbe3fd38fe8f9508645bbfad83924212",
+                "jurkat_REP2_mn.bw:md5,2cadebf88597141bc1801b4cd400e773",
+                "jurkat_REP2_pl.bw:md5,6916b24cb313d5e114d7d1371ffcfb67",
                 "cd4_REP1.trimmed.fastp.json:md5,bd9a3344c1591d6be4d524451f9dca53",
                 "cd4_REP2.trimmed.fastp.json:md5,bc6e3f9ff7835f220535cc393b8eb25f",
                 "cd4_REP3.trimmed.fastp.json:md5,c9c3a1dd0a2ebac77c9d7c3b0daf3790",
@@ -452,14 +480,14 @@
                 "versions.yml:md5,7c0dcd0a18b3c753def73b96cb825792",
                 "cd4_merged.bed:md5,4d8f9dc54f886f379b95609908a08662",
                 "jurkat_merged.bed:md5,cae11a1bfb707ea2df5fe612ae7268c8",
-                "cd4_chr21_1_unidirectional_peaks.bed:md5,76ee3b56d3e518f88a34b42039ec719c",
+                "cd4_chr21_1_unidirectional_peaks.bed:md5,864532d867843d8ad1545b90d5dcd762",
                 "jurkat_chr21_1_unidirectional_peaks.bed:md5,862a5e81119acc691845f3b426847401"
             ]
         ],
+        "timestamp": "2026-12-17T14:35:14.102803662",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "25.04.6"
-        },
-        "timestamp": "2025-07-05T23:58:47.79756886"
+            "nf-test": "0.9.4",
+            "nextflow": "25.10.4"
+        }
     }
 }

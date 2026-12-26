@@ -12,6 +12,40 @@ include { BEDTOOLS_SORT                                   } from '../../../modul
 include { BEDTOOLS_INTERSECT as BEDTOOLS_INTERSECT_FILTER } from '../../../modules/nf-core/bedtools/intersect/main'
 include { BEDTOOLS_INTERSECT                              } from '../../../modules/nf-core/bedtools/intersect/main'
 
+//
+// Contigs to scatter PINTS over, read from a chromosome sizes file (<contig>\t<length>).
+// Contigs whose name contains a match for the `skip_pattern` regular expression are left out.
+// A null or empty pattern keeps every contig.
+//
+def pintsContigs(chrom_sizes, skip_pattern) {
+    def contigs = chrom_sizes.readLines().findAll { line -> line.trim() }.collect { line -> line.tokenize('\t')[0] }
+    return skip_pattern ? contigs.findAll { contig -> !(contig =~ skip_pattern).find() } : contigs
+}
+
+//
+// The PINTS scatter as [contig, others] pairs. `pints_caller --chromosome-start-with` matches a prefix,
+// so the shard for `chr1` would also call `chr10` or `chr1_KI270706v1_random`. `others` lists every such
+// contig, skipped ones included, for `pints_caller --filters` to leave out of the shard.
+//
+def pintsShards(chrom_sizes, skip_pattern) {
+    def all_contigs = pintsContigs(chrom_sizes, null)
+    return pintsContigs(chrom_sizes, skip_pattern).collect { contig ->
+        [contig, all_contigs.findAll { other -> other != contig && other.startsWith(contig) }]
+    }
+}
+
+//
+// Is there at least one transcript in the BED file?
+// Warns about empty BED files, since they are left out of the downstream quantification.
+//
+def hasTranscripts(meta, bed) {
+    if (bed.size() > 0) {
+        return true
+    }
+    log.warn("No transcripts were identified for '${meta.id}' in '${bed.name}'. It will not be used to quantify predicted transcripts.")
+    return false
+}
+
 workflow TRANSCRIPT_INDENTIFICATION {
     take:
     group_bam_bai
@@ -30,7 +64,7 @@ workflow TRANSCRIPT_INDENTIFICATION {
         GROHMM(group_bam_bai, gxf)
         ch_identification_bed = ch_identification_bed.mix(GROHMM.out.bed)
         grohmm_td_plot = GROHMM.out.td_plot
-        ch_versions = ch_versions.mix(GROHMM.out.versions.first())
+        ch_versions = ch_versions.mix(GROHMM.out.versions)
     }
 
 
@@ -42,16 +76,13 @@ workflow TRANSCRIPT_INDENTIFICATION {
         ch_identification_bed = ch_identification_bed.mix(HOMER_GROSEQ.out.bed)
         homer_peaks = HOMER_GROSEQ.out.peaks
         homer_tagdir = HOMER_GROSEQ.out.tagdir
-        ch_versions = ch_versions.mix(HOMER_GROSEQ.out.versions.first())
+        ch_versions = ch_versions.mix(HOMER_GROSEQ.out.versions)
     }
 
     // Scatter the chromosomes
-    // TODO Might turn this into a param
-    skip_chr = ["chrY", "_random", "chrUn_", "chrEBV", "chrM"]
-    ch_chr = fasta
-        .splitFasta(record: [id: true])
-        .map { record -> record.id }
-        .filter { !(it in skip_chr) }
+    // Contig names come from the chromosome sizes file instead of the FASTA,
+    // so a large (and possibly remote) genome doesn't have to be parsed again.
+    ch_chr = chrom_sizes.flatMap { sizes -> pintsShards(sizes, params.pints_skip_contigs) }
 
     // NOTE https://github.com/hyulab/PINTS/issues/15
     // We want to run PINTS once per biological/technical sample.
@@ -78,8 +109,10 @@ workflow TRANSCRIPT_INDENTIFICATION {
     // TODO Tests don't seem to hit this because there's no bidirectional_TREs
     // Need to collect all of the beds for each chromosome/sample and concatenate them
     // Nextflow makes this super easy
+    // The per-contig tasks finish in an arbitrary order, so sort the BED files by name
+    // to concatenate them in the same order on every run.
     ch_bidirectional_tres = PINTS_CALLER.out.unidirectional_TREs.groupTuple(by: [0]).map { meta, beds ->
-        [meta, beds.flatten()]
+        [meta, beds.flatten().sort { bed -> bed.name }]
     }
 
     // HACK Not sure if this is as good as reporting all of them, but it should
@@ -93,20 +126,20 @@ workflow TRANSCRIPT_INDENTIFICATION {
     ch_versions = ch_versions.mix(BEDTOOLS_MERGE.out.versions.first())
 
     if (params.filter_bed) {
-        ch_filter_bed = Channel.from(params.filter_bed)
+        ch_filter_bed = Channel.of(params.filter_bed)
         BEDTOOLS_INTERSECT_FILTER(ch_identification_bed.combine(ch_filter_bed.first()), chrom_sizes.map { [[:], it] })
         ch_identification_bed = BEDTOOLS_INTERSECT_FILTER.out.intersect
         ch_versions = ch_versions.mix(BEDTOOLS_INTERSECT_FILTER.out.versions.first())
     }
     if (params.intersect_bed) {
-        ch_intersect_bed = Channel.from(params.intersect_bed)
+        ch_intersect_bed = Channel.of(params.intersect_bed)
         BEDTOOLS_INTERSECT(ch_identification_bed.combine(ch_intersect_bed.first()), chrom_sizes.map { [[:], it] })
         ch_identification_bed = BEDTOOLS_INTERSECT.out.intersect
         ch_versions = ch_versions.mix(BEDTOOLS_INTERSECT.out.versions.first())
     }
 
     ch_identification_bed
-        .filter { _meta, bed -> bed.size() > 0 }
+        .filter { meta, bed -> hasTranscripts(meta, bed) }
         .set { ch_identification_bed_clean }
 
     emit:

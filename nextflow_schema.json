@@ -1,6 +1,6 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://raw.githubusercontent.com/nf-core/nascent/master/nextflow_schema.json",
+    "$id": "https://raw.githubusercontent.com/nf-core/nascent/main/nextflow_schema.json",
     "title": "nf-core/nascent pipeline parameters",
     "description": "Global Run-On sequencing analysis pipeline",
     "type": "object",
@@ -53,13 +53,19 @@
                     "type": "string",
                     "default": "bwa",
                     "fa_icon": "fas fa-puzzle-piece",
-                    "enum": ["bwa", "bwamem2", "dragmap", "bowtie2", "hisat2", "star"],
+                    "enum": ["bwa", "bwamem2", "minibwa", "dragmap", "bowtie2", "hisat2", "star"],
                     "description": "Specify aligner to be used to map reads to reference genome."
                 },
                 "skip_alignment": {
                     "type": "boolean",
                     "fa_icon": "fas fa-fast-forward",
                     "description": "Skip all of the alignment-based processes within the pipeline."
+                },
+                "bam": {
+                    "type": "boolean",
+                    "fa_icon": "fas fa-file-archive",
+                    "description": "Publish the alignments as BAM files instead of CRAM files.",
+                    "help_text": "By default the alignments are published as CRAM files (`<ALIGNER>/<SAMPLE>.sorted.cram` and `.cram.crai`), which are smaller than BAM files but need the reference genome FASTA of the run to be read. Set this to publish BAM files (`<ALIGNER>/<SAMPLE>.sorted.bam` and `.bam.bai`) instead, for example for downstream tools that cannot read CRAM. With `--with_umi` the deduplicated alignments are published (`<SAMPLE>.umi_dedup.sorted.*`). The pipeline itself always works on BAM files, so no other result changes."
                 },
                 "skip_trimming": {
                     "type": "boolean",
@@ -130,6 +136,13 @@
                     "description": "Skip groHMM all together",
                     "fa_icon": "fas fa-eye-slash",
                     "default": false
+                },
+                "pints_skip_contigs": {
+                    "type": "string",
+                    "description": "Regular expression for the contigs that PINTS should not be run on.",
+                    "fa_icon": "fas fa-eye-slash",
+                    "help_text": "PINTS is run once per contig in the genome FASTA and fails on contigs without any signal, which is typical for unplaced, unlocalized, alternate and decoy contigs. Contigs whose name contains a match for this regular expression are skipped. The default skips `chrY`, `chrM`, `chrEBV`, `chrUn_*`, `*_random`, `*_alt`, `*_fix`, `*_decoy` and GenBank-style scaffold names such as `GL000226.1` or `KI270442.1`. Set your own expression (it replaces the default) to adapt it to your reference, e.g. `--pints_skip_contigs '^(GL|KI|JH)|^MT$'`.",
+                    "default": "^chr(Y|M|EBV)$|^chrUn_|_(random|alt|fix|decoy)$|^(GL|KI)[0-9]+[.][0-9]+$"
                 },
                 "grohmm_min_uts": {
                     "type": "integer",
@@ -236,6 +249,13 @@
                     "help_text": "> **NB** If none provided, will be generated automatically from the FASTA reference.",
                     "hidden": true
                 },
+                "minibwa_index": {
+                    "type": "string",
+                    "description": "Path to MiniBWA indices.",
+                    "fa_icon": "fas fa-copy",
+                    "help_text": "> **NB** If none provided, will be generated automatically from the FASTA reference, if `--aligner minibwa` is specified. Combine with `--save_reference` to save for future runs.",
+                    "hidden": true
+                },
                 "dragmap": {
                     "type": "string",
                     "fa_icon": "fas fa-copy",
@@ -247,7 +267,7 @@
                     "type": "string",
                     "fa_icon": "fas fa-copy",
                     "description": "Path to bowtie2 indices.",
-                    "help_text": "If you use AWS iGenomes, this has already been set for you appropriately.\n\nIf you wish to recompute indices available on igenomes, set `--dragmap false`.\n\n> **NB** If none provided, will be generated automatically from the FASTA reference, if `--aligner bowtie2` is specified. Combine with `--save_reference` to save for future runs.",
+                    "help_text": "If you use AWS iGenomes, this has already been set for you appropriately.\n\nIf you wish to recompute indices available on igenomes, set `--bowtie2_index false`.\n\n> **NB** If none provided, will be generated automatically from the FASTA reference, if `--aligner bowtie2` is specified. Combine with `--save_reference` to save for future runs.",
                     "hidden": true
                 },
                 "hisat2_index": {
@@ -264,7 +284,7 @@
                 },
                 "homer_uniqmap": {
                     "type": "string",
-                    "description": "Path to HOMER uniqmap file or URL to download.",
+                    "description": "Path or URL to a HOMER uniqmap directory, or a `.zip` of one.",
                     "fa_icon": "fas fa-file-archive",
                     "help_text": "> **NB** If none provided, will be downloaded automatically from the HOMER website. See nf-core/references for generation",
                     "hidden": true
@@ -383,6 +403,13 @@
                     "fa_icon": "fas fa-remove-format",
                     "hidden": true
                 },
+                "force_completion_email": {
+                    "type": "boolean",
+                    "description": "Send the completion email for runs launched from Seqera Platform, where it is skipped by default.",
+                    "fa_icon": "fas fa-envelope",
+                    "help_text": "The summary email is not sent for runs launched from Seqera Platform, which has its own notifications. Set this to `true` in a params file or config to send it anyway (requires `--email` or `--email_on_fail`).",
+                    "hidden": true
+                },
                 "max_multiqc_email_size": {
                     "type": "string",
                     "description": "File size limit when attaching MultiQC reports to summary emails.",
@@ -395,13 +422,6 @@
                     "type": "boolean",
                     "description": "Do not use coloured log outputs.",
                     "fa_icon": "fas fa-palette",
-                    "hidden": true
-                },
-                "hook_url": {
-                    "type": "string",
-                    "description": "Incoming hook URL for messaging service",
-                    "fa_icon": "fas fa-people-group",
-                    "help_text": "Incoming hook URL for messaging service. Currently, MS Teams and Slack are supported.",
                     "hidden": true
                 },
                 "multiqc_config": {
@@ -438,7 +458,7 @@
                 },
                 "trace_report_suffix": {
                     "type": "string",
-                    "fa_icon": "far calendar",
+                    "fa_icon": "far fa-calendar",
                     "description": "Suffix to add to the trace report filename. Default is the date and time in the format yyyy-MM-dd_HH-mm-ss.",
                     "hidden": true
                 }

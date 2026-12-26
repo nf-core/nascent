@@ -3,10 +3,13 @@ process GROHMM_TRANSCRIPTCALLING {
     label 'process_high'
     label 'process_long'
 
-    conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b9/b929af5662486ba6ce2d27eb501e5c7ec71ca7dd8e333fe5d3dcf2803d87cf67/data'
-        : 'community.wave.seqera.io/library/grohmm:833aa94cad4202ac'}"
+    // Explicit lock: conda-libmamba-solver builds 404 URLs for the bioinformaticsorphanage channel
+    conda "${moduleDir}/conda-lock.txt"
+    // groHMM 1.39.0 with the Blood dgamma cache (#249), layered on community.wave.seqera.io/library/grohmm:833aa94cad4202ac.
+    // Built with Wave from https://github.com/edmundmiller/groHMM/blob/392bebfe463c7ab57b42d101822a2b7923869c75/container/Dockerfile
+    // (digest sha256:85dbbd8da15437ceef95bebd306c16658a94f8d4a186fe04ad7f8065c984d4d2). Singularity converts it from docker://.
+    // Conda installs stock groHMM: identical results, without the speedup.
+    container 'quay.io/nf-core/grohmm-blood:59307a7f8df78ecd'
 
     input:
     tuple val(meta), path(bams), path(bais), path(tuning_file)
